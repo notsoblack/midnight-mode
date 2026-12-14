@@ -7,10 +7,10 @@ sources.
 
 | Founder | Stewardship |
 | --- | --- |
-| **notsoblack** | Repository, unified architecture, MosAIc adapter, release coordination |
-| **Kali-Decoder (Nikku)** | MidSkills source semantics, upstream review, MidSkills adapter approval |
-| **tusharpamnani (Tushar)** | MidSkills ownership, metadata/versioning, upstream review |
-| **Beo-Halfhand (Beo)** | halfhand-skills source semantics, Apache-2.0/NOTICE and its future adapter |
+| **notsoblack** ([GitHub](https://github.com/notsoblack)) | Repository, unified architecture, MosAIc adapter, release coordination |
+| **Kali-Decoder (Nikku)** ([GitHub](https://github.com/Kali-Decoder)) | MidSkills source semantics, upstream review, MidSkills adapter approval |
+| **tusharpamnani (Tushar)** ([GitHub](https://github.com/tusharpamnani)) | MidSkills ownership, metadata/versioning, upstream review |
+| **Beo-Halfhand (Beo)** ([GitHub](https://github.com/Beo-Halfhand)) | halfhand-skills source semantics, Apache-2.0/NOTICE and its future adapter |
 
 A source owner approves changes to that source's adapter and generated catalog.
 MosAIc/security changes require review from notsoblack and at least one other
