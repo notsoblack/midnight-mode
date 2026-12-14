@@ -10,7 +10,7 @@
   "ipcNamespace": "midnight-mode",
   "mountPoint": "tab",
   "tab": {
-    "label": "Midnight",
+    "label": "Midnight Mode",
     "icon": "Moon",
     "order": 90
   },
