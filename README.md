@@ -91,9 +91,17 @@ the add-on's renderer directory.
 
 ## Founders and source ownership
 
-- **notsoblack** — repository and MosAIc integration engineering
-- **Kali-Decoder (Nikku)** and **tusharpamnani (Tushar)** — MidSkills owners
-- **Beo-Halfhand (Beo)** — halfhand-skills owner
+Four founders share this foundation:
+
+- **notsoblack** ([GitHub](https://github.com/notsoblack)) — repository, unified architecture, and MosAIc integration engineering
+- **Kali-Decoder / Nikku** ([GitHub](https://github.com/Kali-Decoder)) — MidSkills source ownership and upstream review
+- **tusharpamnani / Tushar** ([GitHub](https://github.com/tusharpamnani)) — MidSkills source ownership, metadata/versioning, and upstream review
+- **Beo-Halfhand / Beo** ([GitHub](https://github.com/Beo-Halfhand)) — halfhand-skills source ownership and upstream review
+
+MidSkills remains owned by Nikku and Tushar at
+[Kali-Decoder/Midnight-Skills](https://github.com/Kali-Decoder/Midnight-Skills);
+halfhand-skills remains owned by Beo at
+[Beo-Halfhand/halfhand-skills](https://github.com/Beo-Halfhand/halfhand-skills).
 
 Upstream projects remain independent and independently versioned. See
 [NOTICE](NOTICE), [GOVERNANCE](GOVERNANCE.md), and the
