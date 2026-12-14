@@ -10,9 +10,12 @@ no Hermes dependency and does not install a Midnight development environment.
 
 ## Milestone 1 status
 
-- **43 MidSkills discovered** from upstream `skills.json`, pinned to
-  [`5c86f053`](https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388).
-- Unified, searchable library using the six **actual upstream categories**.
+- **61 skills from two sources:** 43 MidSkills from upstream `skills.json`
+  pinned to [`5c86f053`](https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388),
+  and 18 halfhand skills from `skills/<id>/SKILL.md` pinned to
+  [`52889bea`](https://github.com/Beo-Halfhand/halfhand-skills/tree/52889bea1852ab838dc2eba7c0242c13f966164d).
+- Unified, searchable library using the six **actual upstream MidSkills
+  categories**; halfhand skills have no upstream category, shown as such.
 - Skill details: author/package author, source path, commit, package/revision
   version, license, dependencies, documentation excerpt, and pinned full docs.
 - Individual selection persisted in add-on-scoped settings.
@@ -78,7 +81,7 @@ Never point the development harness at a production profile. It refuses any
 | `core/companion-assignment/` | Pure per-companion `boxAccess` grant/diff logic |
 | `core/diagnostics/` | Catalog and selection health checks |
 | `integrations/midskills/` | MidSkills adapter, pinned catalog snapshot, upstream license |
-| `integrations/beo-skills/` | Beo's documented next-source boundary |
+| `integrations/beo-skills/` | halfhand-skills adapter, pinned catalog, Apache-2.0/NOTICE |
 | `adapters/skills/` | Multi-source catalog loader |
 | `adapters/vault/` | Disposable real-Core Vault adapter and safety guard |
 | `adapters/companions/` | Narrow real-Core `boxAccess` adapter preserving stored agent data |

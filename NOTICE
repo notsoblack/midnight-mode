@@ -23,12 +23,14 @@ halfhand-skills
 ---------------
 Repository: https://github.com/Beo-Halfhand/halfhand-skills
 Copyright 2026 Beo Halfhand
-License: Apache-2.0, with upstream NOTICE.
+License: Apache-2.0. The upstream LICENSE and NOTICE are preserved as
+integrations/beo-skills/LICENSE.upstream and NOTICE.upstream.
 
-No halfhand-skills content is imported or activated in this MidSkills PoC.
-A future adapter must preserve its LICENSE and NOTICE, including the NOTICE's
-statement that tools referenced by those skills are separate projects under
-their own licenses and that third-party names/marks are not covered.
+The generated catalog contains metadata from skills/<id>/SKILL.md and
+built-against.json plus short SKILL.md excerpts. Upstream scripts, tests,
+held-out suites, tools, and dependencies are not vendored or executed. The
+upstream NOTICE's statements about separately licensed tools and third-party
+names/marks remain in force for everything those skills reference.
 
 MosAIc Companion
 ----------------

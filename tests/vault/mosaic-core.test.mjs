@@ -12,9 +12,11 @@ const core = loadMosaicCore(path.resolve("dist/mosaic-core.cjs"));
 const vault = createCoreVaultAdapter(core);
 const companions = createCoreCompanionAdapter(core);
 const catalog = JSON.parse(fs.readFileSync("integrations/midskills/catalog/midskills.json", "utf8"));
-const registry = createCapabilityRegistry([catalog]);
+const beoCatalog = JSON.parse(fs.readFileSync("integrations/beo-skills/catalog/halfhand-skills.json", "utf8"));
+const registry = createCapabilityRegistry([catalog, beoCatalog]);
 const compact = registry.get("midskills:compact");
 const wallet = registry.get("midskills:dynamic-midnight-wallet");
+const safeLogs = registry.get("beo-skills:safe-logs");
 let existingBox;
 let foreignEntry;
 
@@ -92,6 +94,23 @@ test("Test 6: another companion does not inherit the Box or its skill references
   assert.match(denied.error, /Access denied/);
   const noContext = await readBox.handler({ boxId: box.id }, {});
   assert.equal(noContext.success, false);
+});
+
+test("Both MidSkills and halfhand skills share a Box as independent versioned references", () => {
+  seedProfile();
+  const box = vault.createBox("Midnight City Controller", "One Box, two independent sources");
+  vault.reconcileSkills(box.id, [compact, safeLogs]);
+  const entries = vault.listEntries(box.id);
+  assert.equal(entries.length, 2);
+  const references = entries.map(parseSkillReferenceEntry);
+  assert.deepEqual(references.map((ref) => ref.id).sort(), ["beo-skills:safe-logs", "midskills:compact"]);
+  assert.deepEqual(references.map((ref) => ref.license).sort(), ["Apache-2.0", "MIT"]);
+  assert.equal(new Set(references.map((ref) => ref.repository)).size, 2);
+
+  const remaining = vault.reconcileSkills(box.id, [compact]);
+  assert.equal(remaining.entries.length, 1);
+  assert.equal(parseSkillReferenceEntry(remaining.entries[0]).id, "midskills:compact");
+  assert.equal(core.vault.vaultConfigError(), null);
 });
 
 test("Test 7: skill removal and assignment revocation preserve all other Vault data", () => {

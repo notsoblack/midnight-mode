@@ -1,0 +1,556 @@
+{
+  "schema": "midnight-mode.catalog/v1",
+  "source": {
+    "id": "beo-skills",
+    "name": "halfhand-skills",
+    "repository": "https://github.com/Beo-Halfhand/halfhand-skills",
+    "commit": "52889bea1852ab838dc2eba7c0242c13f966164d",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/LICENSE",
+    "packageVersion": null,
+    "packageAuthor": "Beo Halfhand",
+    "maintainers": [
+      "Beo-Halfhand"
+    ],
+    "versionPinsPath": null,
+    "versionPinsUrl": null,
+    "syncedAt": "2026-12-14T19:43:29.107Z"
+  },
+  "skills": [
+    {
+      "id": "agent-memory-vault",
+      "name": "agent-memory-vault",
+      "description": "Set up a memory vault for AI assistants, a plain folder of markdown notes that the owner keeps and can move between tools. One router file every session reads first (standing rules, a pointer table, what's in flight), day logs split by machine, a single-writer core file with an append-only inbox other agents sign, a decisions ledger, lessons, a key index that holds names and locations only (never values), and a files layout. Works with any assistant that can read files (paste-in instructions block included), opens in Obsidian (wikilinks and a map-of-content index) and reads fine on GitHub. Includes a one-command setup and a checker that fails on secrets, value-shaped key-index cells, unsigned inbox lines and broken links. Use it when someone wants their assistant to remember across sessions, tools or machines without a vendor's memory feature, wants several agents to share one memory safely, or asks how to keep secrets out of an assistant's notes.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development"
+      ],
+      "version": null,
+      "sourcePath": "skills/agent-memory-vault/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/agent-memory-vault/SKILL.md",
+      "documentationExcerpt": "# agent-memory-vault\n\n**Why.** An assistant's built-in memory belongs to the tool: you can't read all of it, move it to another tool, or share it between two assistants. A vault is a folder of markdown files you own. Any assistant that can read files can use it, you can read and fix every line yourself, and it moves with you when you change tools. This skill sets one up with the habits that keep it useful after months: one front door, one writer per file, decisions and lessons kept apart from day logs, and no secrets, ever.\n\n## When to use\n- Someone wants their assistant to remember things across sessions, tools or machines.\n- Someone runs two or more assistants (or a desktop assistant plus a coding agent) and wants them to share what they know without overwriting each other.\n- Someone has notes their assistant writes to and wants rules so it stays tidy and free of secrets.\n- Before sharing or backing up a vault: run the checker (step 5).\n\n## What's in a vault\n\n| File or folder | Holds | Writer |\n|---|---|---|\n| `ROUTER.md` | Read first every session: step 0, standing rules (each with where it came from), a table pointing at each topic's home, what's in flight. Under 8 KB | the core writer |\n| `RULES.md` | Who writes where, layout, size rules, what never goes in | the owner (human) |\n| `CORE.md` | Standing facts about the owner | **one writer only** |\n| `INBOX.md` | Other agents' facts and requests for the core writer. Append only, every line signed | anyone appends; core writer files |\n| `DECISIONS.md` | Every decision, newest first, with the notes changed to match | the core writer |\n| `LESSONS.md` | Mistakes turned into rules | the core writer |\n| `KEY-INDEX.md` | Each secret's name, where it's stored, what it unlocks. **Never a value** | the core writer |\n| `HOME.md` | Map of content: every note, one line each (plain markdown links, so it works on GitHub too) | the core writer |\n| `topics/` | One note per subject: what is true now | its creator |\n| `logs/<machine>/YYYY-MM-DD.md` | Day logs: what happened, one file per machine per day | each machine's agent |\n| `agents/<name>/` | Other agents' own notes | that agent |\n| `reports/` | Finished reports from one-off sessions | the session |\n| `files/` | Attachments: documents, images, data, code, archive, `_unsorted` | anyone adds, nobody edits others' |\n\nThe template is in [`template/`](template/). [referenc",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1",
+          "bash 3.2 (macOS)",
+          "git 2.x"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "agent-owner-controls",
+      "name": "agent-owner-controls",
+      "description": "Give an AI agent's owner four controls through plain files, so any driver in any language can honour them. pause-with-expiry (a PAUSE file with an end time, a RELEASED handshake, automatic resume, a stale-pause warning); ask-the-owner (the agent drafts, the owner answers ok, own words or skip, a default fires on silence, every line passes a gate first); handback-memory (whoever held the agent leaves a \"while you were away\" note for its prompts); owner-limits (one policy file checked before every action, with caps in the owner's time zone, persisted spend, floors, allow lists, needs-the-owner actions, on/shadow/off, STOP, expiry, freeze, a rogue test). Node, no dependencies, a one-command demo, a self-test that forces each refusal. Shares fleet-dashboard's asks format and city-driver-starter's PAUSE format. Use for \"pause my agent\", \"take over my bot safely\", \"ask me before it spends\", \"human in the loop\", \"my agent forgot what happened while paused\", \"spend limits\", \"kill switch\" or \"agent guardrails\".",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": null,
+      "sourcePath": "skills/agent-owner-controls/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/agent-owner-controls/SKILL.md",
+      "documentationExcerpt": "# agent-owner-controls\n\n**What it is.** An agent that runs on its own needs an owner who can step in: take it for a while, be asked before it does something that matters, tell it what happened while it was away, and set limits it can't talk its way past. This skill is those four controls as **files with one writer each**, a small Node library for the agent's side, and a command line for the owner's side.\n\n| Control | The owner can | The files |\n|---|---|---|\n| **pause-with-expiry** | take the agent for N minutes; it hands off, confirms, and takes itself back when the time is up | `PAUSE` (owner or a script), `RELEASED` (the driver) |\n| **ask-the-owner** | be asked before a reply or an action; answer ok, own words or skip; silence has a default per kind of ask | `<asks>/<id>.json` (agent), `<asks>/answers/<id>.json` (owner side), `<asks>/done/` |\n| **handback-memory** | have whoever held the agent leave a one-line note, so the agent knows what it did while paused | `events.jsonl` (append-only) |\n| **owner-limits** | cap spend per action, day and week, block actions and counterparties, require the owner for some actions, stop everything | `policy.json`, `STOP` (owner), `spent.json`, `refusals.jsonl` (agent) |\n\nThe whole protocol, file by file: [references/protocol.md](references/protocol.md).\n\n**Fits with:** [fleet-dashboard](../fleet-dashboard/) shows the asks inbox and lets the owner answer with a click (the format is fleet-dashboard's; this skill imports its code instead of copying it). [city-driver-starter](../city-driver-starter/)'s driver already speaks the PAUSE/RELEASED half; its `pause.mjs` works against this skill's driver side too (the self-test checks both ways).\n\n**Not covered:** limits that hold against an agent that controls its own machine (see \"Enforced outside the agent\" below), multi-machine fleets, and chat-app bridges (the owner side here is files, the dashboard or this command line).\n\n## When to use\n- Two things can drive the same agent (its loop and a script, or its loop and a person) and they fight.\n- A takeover script crashed and left the agent frozen.\n- The agent should check with its owner before some replies or spends, and the owner may be asleep.\n- The agent talks as if a race, a job or a test it was driven through never happened.\n- The agent will spend or send things unattended, or a limit fired and nobody can say why.\n\n## Steps\n\n",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "capped-cage",
+      "name": "capped-cage",
+      "description": "Design or review a Midnight (Compact) contract that holds other people's funds while an operator key acts on them, using the public hall-cage \"cage\" as the worked example. Covers the invariants (one deposit binds the payout address, settles only reshuffle balances and must balance, a capped and expiring permit, rescue only to the bound address, ways out no operator transaction can block) and the attack tests that prove them (a \"build now, land later\" race harness with the ledger's own budget, a mutant sweep, and the check that the tests fail on the old contract). Ships two examples for Compact 0.37.0, an agent allowance (cap per permit or per day, a rescue delay) and a pot that pays out only on a sealed-count verdict read by a cross-contract call. Use it when a judge, house, operator, agent or relayer key sits next to user balances, when money should follow another contract's result, or to test a Compact contract against front-running or griefing. Offline, with no chain, no wallet and no keys.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.1.0",
+      "sourcePath": "skills/capped-cage/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/capped-cage/SKILL.md",
+      "documentationExcerpt": "# capped-cage\n\n**What it is.** A *cage* is a contract that holds players' money while a trusted-but-limited operator (here, a **judge** key) moves it between them. The hard part isn't the happy path. It is making sure the operator, a stolen operator key, a losing player or a stranger can't take money out, hold it in, or block someone's way out. Each of those turns into an invariant you can state and a test that tries to break it.\n\nThe worked example is [hall-cage](https://github.com/Beo-Halfhand/hall-cage) (Apache-2.0): `contracts/sealed-cage.compact` (v4b, 11 circuits) and its tests, read at the pinned commit **`e5ce2d1`**. This skill explains it. It doesn't copy it: link to the commit, and read the code there.\n\n| You get | Where |\n|---|---|\n| The invariants, each with the line that enforces it and the test that proves it | [references/invariants.md](references/invariants.md) |\n| Every attack test, what it tries and why it fails on the current contract | [references/attacks.md](references/attacks.md) |\n| The race harness: build a transaction now, land it after the attacker's | [references/race-harness.md](references/race-harness.md) |\n| What the cage does **not** guarantee (pinned as `KNOWN` tests) | [references/limits.md](references/limits.md) |\n| A race harness for **your** contract, a mutant sweep, and three tested examples | [`scripts/harness/`](scripts/harness/) |\n| The allowance example: an operator spending under a cap, the cap and rescue switches, the most it can take | [references/allowance.md](references/allowance.md) |\n| The match example: money that moves only on a sealed-count verdict, with deadlines so nothing is stuck | [references/match.md](references/match.md) |\n| Running hall-cage's own tests offline, and what passing looks like | [references/tests.md](references/tests.md), [`scripts/run-cage-tests.mjs`](scripts/run-cage-tests.mjs) |\n| A map of the hall-cage files at the pin | [references/hall-cage.md](references/hall-cage.md) |\n\n**Not covered:** deploying, wallets and fees (see the [dust-wallet](../dust-wallet/) skill), the dice proof in the same repo, the off-chain judge service, mainnet. The cage is a **Preprod prototype on test NIGHT, not audited**. Treat it as a pattern to reason with, not code to deploy with real funds.\n\n## When to use\n\n- You're writing or reviewing a Compact contract where users deposit and some other key (judge, ho",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "compact compiler 0.37.0 (the examples); 0.31.1 (hall-cage at the pinned commit)",
+          "compact tool 0.5.3",
+          "compact language 0.29.0"
+        ],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.22.0",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          }
+        ],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (the sweeps, tests and hall-cage run below); Debian 12 arm64 in a node:22-slim container (the fresh-agent runs)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 5 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "city-driver-starter",
+      "name": "city-driver-starter",
+      "description": "Set up a first driver for your own Midnight City agent, a small loop on your machine that reads the City, picks a job (one job, or a schedule of timed blocks that loops, such as farming 40 minutes then hacking 20), acts, steps aside when you write a PAUSE file, and logs only what the City confirmed. It runs on top of the City's own direct-control skill, with no dependencies. An optional local model (or any AI with an OpenAI style API) writes a journal line from facts and never presses a button. Owners who don't edit code get a numbered menu for the settings (`setup`) and one command to bring the City's skill and the starter up to date (`update`), Windows too. Use for \"run my City agent on its own\", \"my first driver\", \"set up my driver\", \"update my City skill\", \"my agent keeps switching spots\", \"keep my agent gathering\", \"farm for an hour then hack\", \"change hacking to 30 minutes\", \"what is my agent doing\", \"pause my agent\", \"my agent is idle\", or before writing a bigger bot.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development",
+        "midnight-city"
+      ],
+      "version": "0.5.0",
+      "sourcePath": "skills/city-driver-starter/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/city-driver-starter/SKILL.md",
+      "documentationExcerpt": "# city-driver-starter\n\n**What it is.** A starter loop for one Midnight City agent that you own: [`scripts/driver.mjs`](scripts/driver.mjs), Node with no dependencies. Every tick it does five things in order:\n\n1. Respect PAUSE. If a `PAUSE` file is in its folder, it stops work, hands control back, writes `RELEASED`, and sends nothing until the pause ends. `RELEASED` says `released: true` only when the City's own disconnect worked; a failed one says `false` and is retried. Programs built on top of the driver (such as pig-chase-starter) have their own pair, `PAUSE-chase` / `RELEASED-chase`, so pausing one never pauses or resumes another.\n2. Read the City: `context`, `needs`, `inventory`, `merchants`, and `progression` when it needs a job.\n3. Pick one thing: wait while the agent is in the middle of an action, eat, buy food (selling first if it must), sell when loaded, or start a job from your list. With a `schedule`, the list is the current block's, and the block changes on the clock.\n4. Act once through the City's own helper, and read the outcome. A `pending` action isn't sent again until something changes; an action that fails 3 times in a row is rested for 10 ticks.\n5. Log honestly: one JSON line per decision with the City's own outcome (`confirmed`, `pending`, `failed` and why). Gains are logged when the next read **measures** them, never assumed.\n\nCode makes every game decision. A model, if you add one, only writes words.\n\n**For an owner who doesn't edit code or JSON** (0.4.0, `jobs` 0.5.0): three commands do the file work. `node driver.mjs jobs` adds a job, makes one first, adds or changes a schedule block, or sets the sell line. `node driver.mjs setup` asks numbered questions (the City's skill folder, which agent, one job or a schedule picked from the jobs the agent can do now, what never to sell, food, run length) and writes `driver.json`, keeping the old one in `backups/`. `node driver.mjs update` checks the City's skill and this starter against their newest and installs whichever is newer after checking the download, without `unzip`, so it works on Windows. Neither connects to the agent. Details: [references/setup-and-update.md](references/setup-and-update.md).\n\nAn owner on 0.3.x has none of these commands yet (`unknown option setup`): the first move to 0.5.0 is by hand, once (the README's \"Coming from 0.3.x\" has the copy lines; pig-chase and pup-patro",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "Midnight City skill 2026-12-04T15:18:53Z"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 2 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "dust-wallet",
+      "name": "dust-wallet",
+      "description": "Set up a self-funded Midnight wallet that pays its own transaction fees in DUST, on the Ledger 9 stack (wallet SDK 2, ledger-v9). Covers making the seed, the funding address, the faucet, the slow first sync from genesis, registering NIGHT for DUST once, waiting for spendable DUST, and what a call costs. Use it when a Midnight script, agent or service must submit its own transactions on preprod or preview, when a transaction fails for lack of DUST, or when \"register for DUST\" or \"fee wallet\" comes up. Refuses mainnet.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development"
+      ],
+      "version": "0.1.0",
+      "sourcePath": "skills/dust-wallet/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/dust-wallet/SKILL.md",
+      "documentationExcerpt": "# dust-wallet\n\n**What it does.** On Midnight, fees are paid in **DUST**, not NIGHT. DUST isn't bought or sent: a wallet's NIGHT generates it once that NIGHT is **registered for DUST generation**, which is one transaction. Until then a fresh wallet holding plenty of tNIGHT still can't pay for anything. This skill walks an agent through a wallet that funds itself: make a seed, fund it from the faucet, sync, register, wait for DUST, and then pay its own fees.\n\n[`scripts/dust-wallet.mjs`](scripts/dust-wallet.mjs) does each step as one command. It is about 300 lines and written to be read.\n\n| Command | Network | What it does |\n|---|---|---|\n| `init <name>` | no | Makes a 32-byte seed (mode 600, never overwritten) and writes the funding address to a file |\n| `address <name>` | no | Writes the funding address again |\n| `balance <name>` | yes | Syncs (the first time from genesis), saves state (600), prints tNIGHT, DUST and how many NIGHT coins are registered |\n| `dust <name>` | yes | **Dry run**: syncs and shows what registration would do and cost. Sends nothing |\n| `dust <name> --send` | yes | Registers the unregistered NIGHT (one transaction, sent once), then waits for spendable DUST |\n| `self-test` | no | 34 offline checks: the network setting, endpoint hosts, mainnet refusal, masking, lock, seed file mode |\n\n**Not covered:** mainnet (refused by design), shielded transfers, deploying or calling a contract (see [references/cost.md](references/cost.md) for paying a call with this wallet), Lace or 1AM browser wallets (they register DUST in their own UI).\n\n## When to use\n\n- A script, agent or backend must submit Midnight transactions itself, without a browser wallet or anyone else paying the fees.\n- A transaction fails with \"not enough DUST\" (or the SDK's `InsufficientDustForFeeError`), even though the wallet holds tNIGHT.\n- Someone asks for a \"fee wallet\", \"gas wallet\", \"register NIGHT for DUST\", or how much a call costs.\n\n## Steps\n\n### 1. Check the setup\n\n```sh\nnode --version     # 22 or newer\n```\n\nYou need three endpoints for the network: a **node** (websocket), an **indexer** (GraphQL over https) and the **indexer websocket**.\n\n- **Preview (start here).** Midnight hosts these itself, free and with no key. Step 3 has them.\n- **Preprod.** There are no keyless public endpoints. Midnight retired its own on 9 October 2026, and Blockfrost, which has served Preprod sinc",
+      "dependencies": {
+        "tools": [
+          "node 22.23.5"
+        ],
+        "packages": [
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk",
+            "version": "2.0.1",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          },
+          {
+            "name": "@polkadot/api",
+            "version": "16.5.6",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          },
+          {
+            "name": "rxjs",
+            "version": "7.8.2",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          },
+          {
+            "name": "ws",
+            "version": "8.23.1",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          }
+        ],
+        "skills": [],
+        "templates": [],
+        "platform": "Debian 12, arm64 (node:22-bookworm container); the first sync on 2026-11-30, the self-test on 2026-12-07",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 2 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "fit-check",
+      "name": "fit-check",
+      "description": "Check web pages for text-fit bugs before they ship. It finds words split mid-word, text that overflows or is clipped, sideways scrolling on phones, and uncaught page errors, at nine widths from 320 to 1920 px. Use it before promoting a preview deploy, after CSS or copy changes, when a page \"looks broken on mobile\", or to add a fit gate to CI. It runs the open-source fit-check tool (Node 20+, headless Chromium) and covers how to read and fix what it finds.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": null,
+      "sourcePath": "skills/fit-check/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/fit-check/SKILL.md",
+      "documentationExcerpt": "# fit-check\n\n**What it does.** [fit-check](https://github.com/Beo-Halfhand/fit-check) opens each URL in headless Chromium at nine widths (320, 375, 390, 414, 768, 1024, 1280, 1440, 1920 px). It opens every `<details>` and clicks every visible `[role=\"tab\"]`, then flags:\n\n| Kind | Meaning |\n|---|---|\n| `split-word` | A word broken between two letters or digits (`Gingersn` / `ap`). Breaks after a hyphen or slash are fine and are not flagged. |\n| `overflow` | Text running out of its box. |\n| `clipped` | Text cut off by `overflow: hidden`, with no ellipsis and no line clamp. |\n| `page-scroll` | The page is wider than the screen. The report names the elements sticking out. |\n| `page-error` | An uncaught JavaScript error while the page loaded. |\n\n**Not covered:** colour, contrast, images, accessibility, speed, or whether the page looks *good*. A clean run means the text fits, nothing more. Pages behind a login can't be checked (each run starts a fresh browser with no cookies).\n\n## When to use\n\n- Before promoting a preview or staging deploy to production.\n- After changing CSS, fonts, a grid, or copy that got longer (names, prices, translations).\n- When someone says a page \"looks broken on my phone\".\n- When adding a deploy gate: see [references/ci.md](references/ci.md).\n\n## Steps\n\n### 1. Check the setup\n\n```sh\nnode --version          # must be 20 or newer\n```\n\nfit-check needs a Chromium: the chrome-headless-shell revision its own playwright-core (1.64.1) asks for, which is revision 1248. **On Linux**, first install the system libraries the browser needs, as root (put `sudo` in front if you are not root and have it):\n\n```sh\nnpx --yes playwright-core@1.64.1 install-deps chromium-headless-shell\n```\n\nWithout them the browser can't start (`error while loading shared libraries`). Then, as yourself, on Linux and macOS alike, install that browser revision, pinned, so a newer Playwright doesn't fetch one fit-check won't use:\n\n```sh\nnpx --yes playwright-core@1.64.1 install chromium-headless-shell\n```\n\nOr point it at a browser you already have with `--chromium <path>` or `FIT_CHECK_CHROMIUM=<path>`. If no browser can start, fit-check exits **2** and prints this same hint.\n\n### 2. Pick the URLs\n\n- Use the **preview** deploy if there is one. Check before promoting, not after.\n- A local dev server works: `http://localhost:5173/`.\n- A local file needs a full `file://` URL: `file:/",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1",
+          "git Beo-Halfhand/fit-check",
+          "git actions/checkout",
+          "git actions/setup-node",
+          "git actions/upload-artifact",
+          "fit-check commit 19e69f7",
+          "tarball command npx --yes https://github.com/Beo-Halfhand/fit-check/archive/<commit>.tar.gz ran on 2026-11-30 on npm 10.9.9 (Node 22.23.4, Debian 12: one page at width 320, 6 hits, exit 1 as it should for hits) and on npm 11.20.0 (Node 26.12.1, macOS: --help only). The nine-width run in \"tests\" used the github: form the day before."
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "fleet-dashboard",
+      "name": "fleet-dashboard",
+      "description": "Set up one private web page that shows every AI agent someone runs. Each agent gets a card with a status light (green, yellow, red, and why), its job in words with one number for it, what it is doing now, where it is, the last thing it did, and a 6-hour graph of its XP or work by skill. Retired agents drop off the cards into one grey strip. Each agent's Details page adds a map of where it is now, a 24-hour graph, its skills and its recent log with keys masked. Agents can leave questions in an \"Asks for you\" inbox and get answers back as files. There is a phone layout too. One Node process with zero dependencies, bound to 127.0.0.1, read-only toward agents. Adapters plug agents in. Midnight City is built in, any program that prints JSON or writes a status file also works, and a fake fleet gives a working demo in one command. Use for \"a dashboard for my agents\", \"see all my bots on one page\", \"is my agent stuck\", \"monitor my Midnight City agents\", \"watch my fleet from my phone\", or \"keep a dashboard running\".",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released",
+        "midnight-city"
+      ],
+      "version": "0.2.0",
+      "sourcePath": "skills/fleet-dashboard/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/fleet-dashboard/SKILL.md",
+      "documentationExcerpt": "# fleet-dashboard\n\n**What it is.** One page for every agent you run. [`scripts/deck.mjs`](scripts/deck.mjs) is a small web server plus a sampler, in one Node process with no dependencies:\n\n- **The sampler** reads each agent once every few minutes through its **adapter** and appends one line to a history file. It is the only part that talks to agents.\n- **The page** is built from files only: that history, each agent's log, its PAUSE file, and the asks folder. Opening it ten times costs your agents nothing.\n\nWhat you see:\n\n| Where | What |\n|---|---|\n| **Main page** `/` | A glance band (how many agents are green, yellow or red; who needs a look and why; XP in 6 h; open asks). **One card per agent**: a generated sigil, name, status light, **its job** (with its slot, and its status when it isn't live), what it's doing now, where it is, a 6-hour graph (one bar per 15 min, stacked by skill), its top two skills and its 6 h total, then **the job's one number** and **\"Last:\" the last meaningful thing it did**, with how long ago. The main agent comes first, then the rest by 6 h output. Retired agents get no card, only a name in a grey **Retired** strip under the cards. Below that, the whole fleet's last 24 hours. |\n| **Details** `/agent?key=…` | The light and the reason for it, counters, the agent's 24-hour graph, **its own map** (every place named, only its place lit), its skills, and the last 30 log lines with keys and home paths masked |\n| **Asks for you** | Questions your agents left for you, with their draft answer. You send the draft, write your own, or skip. Each choice asks you to confirm first |\n| **Phone** `/m` | The same cards and asks in one column with two tabs. You can add it to your home screen |\n\n![The demo, desk layout](assets/demo-desk-1280.png)\n\n**The light.** Red: the log has been quiet longer than `staleMinutes`, the log is missing, or readings stopped (for agents with no log). Yellow: paused (a PAUSE file exists and its `until`, if it has one, hasn't passed), the last read failed (the reason is shown), 3 or more warning lines in 15 minutes, or no reading yet. Otherwise green. The card says why in plain words.\n\n**Not covered:** controlling agents. There is no pause button, no chat, no \"send\". The dashboard only **writes** answer files for asks. Also not covered: alerts and paging (pair it with a scheduled check if you need one), and agents spread o",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1",
+          "Midnight City skill (unpinned)"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "fleet-experiment-kit",
+      "name": "fleet-experiment-kit",
+      "description": "Run AI agents against each other and judge them on outcomes, not impressions. A register where every change gets a row and a bar written before any data; head-to-head setups (treatment vs control at the same time, paired windows with a coin flip, shadow runs); one shared outcome log where only what the world confirmed (a receipt, the sampler's history, a second read) is scored and what an agent claims is shown but never counted; a daily review that reads raw lines and writes OK, LOOKS WRONG, READY TO DECIDE or STOP per row, and pushes repeats to the top; and a gate runner that makes every bar, guard and checker prove it says no to known-bad cases and to mutants before you trust it. Zero dependencies, Node 20+. Reads fleet-dashboard history for free measurement. Use for \"is this change to my agent working\", \"A/B test my agents\", \"compare two prompts or schedulers on real results\", \"experiment register\", \"shadow mode\", \"my dashboard says it worked, is that true\", or \"does this check ever reject anything\".",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.1.0",
+      "sourcePath": "skills/fleet-experiment-kit/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/fleet-experiment-kit/SKILL.md",
+      "documentationExcerpt": "# fleet-experiment-kit\n\n**What it is.** The discipline for changing agents you run and knowing whether the change worked, packed into one zero-dependency command, [`scripts/xk.mjs`](scripts/xk.mjs), and a few plain files:\n\n| Part | What it does |\n|---|---|\n| **Register** `register.json` → `register.md` | One row per change you expect to improve something, written **before** it goes live: the question, who gets it and who doesn't, the number that settles it, **the bar**, a minimum sample, a backstop date, a status. The kit refuses rows that break the rules (a bar written after the data, an agent in two experiments, no control). |\n| **Outcome log** `outcomes/outcomes-YYYY-MM-DD.jsonl` | Every agent, collector and script writes what happened here, in one format. A number is **confirmed** only with a proof (receipt id, history file, second read). What the agent *says* goes in `claimed`, shown in the review and never scored. |\n| **Collector** | Reads [fleet-dashboard](../fleet-dashboard/)'s history files and writes one outcome per agent per hour. Sampling gaps are written as \"not measured\", never as zero. |\n| **Readout** | Turns a row's outcomes into a number against its bar: median lift (with a bootstrap lower bound), paired lift (with a one-sided 95% lower bound and stop rules), a rate (shadow/canary), or a count. A reward guard drops glitched values and **says how many**. |\n| **Daily review** `verdicts/<date>.md` | One verdict per open row, with raw lines under it. Two LOOKS WRONG in a row with no decision go to the top as **REPEAT** with a proposed fix. It measures; **it never decides**. |\n| **Gates** | Every gate (the kit's own and yours) must show it says **no** to known-bad cases, **yes** to known-good ones, and no to mutants of the good ones. A gate that has never rejected anything is not a filter. |\n\nWhat a review looks like (from the demo, every agent invented):\n\n```\n## REPEAT (LOOKS WRONG two reviews running, no decision)\n- **market-helper** LOOKS WRONG again (evidence-empty). **Proposed:** Check that the hook sits on the path where the event really happens…\n\n### 1. tide-table: READY TO DECIDE\nbar MET: median xp_per_min +28.6% (T 109.4 vs C 85.1; 95% lower bound +23.0%); 243 T vs 241 C hour windows (min 150)\n- Scored: 484. Not scored: 1 dropped by the reward guard (60× the agent's own median), 3 not measured\n\n### 5. barter-board: LOOKS WRONG\nthe agent ",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 2 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "ground-fault",
+      "name": "ground-fault",
+      "description": "Check a Midnight (Compact) contract design for privacy leaks before building it. Reads a settings file or a midnight-examples SPEC card and says in plain words what anyone reading the chain can work out, alone and in combination - each change from a total published after every change, one person's amount from a round with too few actors, the last amount from a total plus the rest, the total from a goal asked twice, add or remove from circuit names, amounts from Counter arguments, the 16-bit Counter step limit - with the setting that fixes each. Prints the Accepted leaks section of a SPEC card, and can compare the design with midnight-shield's disclosure map. Any quantity, any unit (money, stock, votes, chips). Use when designing or reviewing a contract that keeps amounts private and publishes totals, counts, goals, caps, ranges or \"everyone paid\". Offline, no keys, no chain.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development"
+      ],
+      "version": "0.1.0",
+      "sourcePath": "skills/ground-fault/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/ground-fault/SKILL.md",
+      "documentationExcerpt": "# ground-fault\n\n**What it is.** A checker for contract *designs* that hide amounts and publish chosen facts about them. It models the hidden changes as unknowns and each public fact as an equation, solves them exactly, and reports every single amount those equations pin down, plus, by rule, what each amount's range adds (an extreme total gives every amount away) and the known leaks of yes/no facts (goals, caps, ranges, \"everyone paid\"), circuit names and storage choices. Any quantity, any unit.\n\n**In development.** Three known gaps let a leaky design pass: a goal and cap answered after every change together with a total, goal or cap floors and ceilings with revealed amounts behind the same answer, and \"everyone paid\" when amounts are 0 or 1. They are under Known limits in `README.md`. If the design has any of them, tell the builder that a clean result doesn't cover that part.\n\nRead `README.md` for the guarantees (the GF-nn lines) and what it can't do. `references/settings.md` explains the settings file; `references/rules.md` explains each finding.\n\n## When to use\n\n- Someone is designing a Midnight contract that keeps amounts private and publishes a total, a count, \"reached the goal\", \"stayed under the cap\", \"in range\" or \"everyone paid\".\n- Someone has a midnight-examples SPEC card and needs its \"Accepted leaks\" section, or wants to know what's missing from it.\n- A design review asks \"can anyone work out one person's amount from what's public?\"\n\nNot for: auditing compiled code (use midnight-shield or a review skill; ground-fault can compare with midnight-shield's map), proving a contract matches its design, or timing and network metadata analysis.\n\n## Steps\n\n1. **Describe the design.** Copy the closest file in `examples/` and fill in the keys (`references/settings.md`): unit, how many holders, rounds and the fewest actors a round may close with, add and/or remove, one circuit or separate, how amounts are stored, how holders are identified, each public fact and when it is published, who sees single amounts. If there is only a SPEC card, use it directly; say that a card is read by its words and gives fewer findings.\n2. **Run it.**\n   ```bash\n   node scripts/ground-fault.mjs design.json          # or SPEC.md\n   ```\n   Exit 0: nothing open. Exit 1: findings not accepted. Exit 2: the input can't be read; the message names the key.\n3. **Read each finding to the bui",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "git efforthye/midnight-shield",
+          "compact the rules cite Compact language 0.29 / compiler 0.37.0 docs: Counter increment and decrement take Uint<16> (compiled again on 0.37.0 on 2026-12-06: 65535 compiles, 65536 is refused); ledger operation arguments are public; circuit names are public through the indexer",
+          "midnight-examples the SPEC card format and two real cards were read at the commit above on 2026-11-29",
+          "midnight-shield the disclosure map's JSON shape was read from the source at v0.6.1 on 2026-11-29; the tool was not run"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 3 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "honest-agent-guards",
+      "name": "honest-agent-guards",
+      "description": "Add honesty checks to an AI agent that talks to people, so it stops sending made-up claims. Every line the agent wants to send is checked before it goes out against two things. The first is a banned list in a markdown file you edit while the agent runs, with claims no agent may make (invented price swings, queues, stock phrases it keeps repeating) and place names that must be on your map. The second is the agent's own state; a level, a count or a piece of gear it claims must match what it really has, and it may only say it does what it really does (no invented crafting, trading, owning, other skills or weather). A refused line gets one redraft with the reason, then the bad sentences are dropped, else nothing is sent. Zero dependencies, pure functions plus a command line. Built for Midnight City agents and usable for any talking bot. Use for \"my agent makes things up\", \"stop my bot inventing facts\", \"check replies before they're sent\", \"my agent keeps repeating the same line\", or \"audit what my agent said\".",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.2.0",
+      "sourcePath": "skills/honest-agent-guards/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/honest-agent-guards/SKILL.md",
+      "documentationExcerpt": "# honest-agent-guards\n\n**What it is.** [`scripts/guards.mjs`](scripts/guards.mjs) is one file of checks a talking agent runs on every line before it sends it. It has no dependencies and works on Node 20+. Small models on a busy machine say things that sound right but aren't true: \"Merchant prices drift about 15% in a few minutes\", \"I craft cinder axes at the tree stands\" (from a woodcutter that crafts nothing), \"Still waiting on my own turn\", \"the weather we've been having\". A prompt rule alone doesn't stop this. These checks do: a line that fails is never sent as it is.\n\n| Check | Refuses | From |\n|---|---|---|\n| **Banned claims** | a sentence that matches a line in your list, such as a percentage on price drift, an invented queue or a stock phrase | your list (markdown, re-read when it changes) |\n| **Places** | a capitalized place name that isn't on your map, unless the other side said it first | your list's map |\n| **Levels and gear** | a level for itself that isn't its real level, a target level (\"up to level 20\"), gear it doesn't carry, a wrong count | the agent's state |\n| **Invented actions** | \"I craft…\", \"I sell…\", \"my shop…\", \"I fish…\" when its state says otherwise, and weather | the agent's state |\n\nAround them, one loop, `guard()`:\n1. Check the line. If it's clean, send it.\n2. If it's refused, ask the model for **one** redraft and give it the reason in plain words. Check the redraft against everything.\n3. If the redraft is still bad, or there isn't one, drop the refused sentences.\n4. If too little is left (under 25 characters), **skip**: send nothing.\n\nEach guard has its own switch: `rewrite` (the loop above, the default), `block` (a hit means nothing is sent, no redraft), `log` (send the line, report the hit) or `off`. Step 5 shows how to use them.\n\n**Not covered:** writing the replies, or choosing who to talk to. Bring your own model and driver; this skill sits between them and \"send\". It doesn't make a weak model good: it stops what it can recognise, and the misses are listed in [references/limits.md](references/limits.md). Read that before you trust it.\n\n## When to use\n\n- An agent that talks to strangers (a Midnight City agent, a chat bot, a support bot) says things about itself or the world that aren't true.\n- It keeps repeating one phrase, often one it copied from your prompt.\n- You want to audit what it already sent: `guards.mjs scan` over",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "mirrored-workspace",
+      "name": "mirrored-workspace",
+      "description": "Set up a terminal workspace an AI can see. One tmux session per job (\"tab\") on an always-on machine, each logged to a private folder, plus a masked snapshot of every pane refreshed every 60 seconds by launchd (macOS) or a systemd timer (Linux), with an INDEX the AI reads first. Any other machine (laptop, phone) attaches over a private mesh network with mosh and `tmux new -A -s` plus the tab's name, so it is a window into the same live tabs. Everything passes through a masker before it reaches disk (API keys, tokens, keys in URLs, project ids, private keys, your own terms), and if the masker can't run, nothing is written. Logs rotate by day and size and are pruned. Includes a one-command demo, an installer with a dry run, a doctor check and a scrubber for old logs. Use it when someone wants an assistant to read what their terminals are doing, wants to reach long-running jobs from another machine or a phone, or has had a secret show up in a terminal log.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": null,
+      "sourcePath": "skills/mirrored-workspace/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/mirrored-workspace/SKILL.md",
+      "documentationExcerpt": "# mirrored-workspace\n\n**What it is.** Long jobs run in tmux sessions on one machine that stays on. Each session (\"tab\") is one job. Every pane is logged to a folder, and a snapshot of each pane's screen is rewritten every minute. An assistant that can read files reads `snapshots/INDEX.md` and the snapshots to see where every job stands, without screenshots or copy-paste. From a laptop or phone you attach to the same tabs over a private network: one workspace, seen from anywhere, by you and your assistant.\n\n**Why the masker.** A terminal log keeps everything that crosses the screen, including things you never typed. A real case: a client lost its connection and printed its reconnect URL, with the service's project id in the query string, on every retry, more than a hundred times in one day's log. Here nothing reaches disk without passing through the masker, [safe-logs](../safe-logs/SKILL.md)' `mask-pipe.mjs`, and if the masker can't start, nothing is written at all.\n\n```text\nalways-on machine                               laptop / phone\n┌─────────────────────────────────────┐          ┌──────────────────────────────┐\n│ tmux: build │ chat │ deploy │ ...   │◀─ mosh ──│ mosh always-on --            │\n│   │ pipe-pane      │ capture (60 s) │  private │   tmux new -A -s build       │\n│   ▼                ▼                │  network └──────────────────────────────┘\n│ safe-logs (masks keys, or nothing   │\n│   is written)                       │          assistant (any machine with the folder)\n│   ▼                ▼                │          reads snapshots/INDEX.md first,\n│ logs/<tab>-YYYYMMDD.log             │─────────▶ then snapshots/<tab>-w0p0.txt\n│ snapshots/<tab>-w0p0.txt, INDEX.md  │\n└─────────────────────────────────────┘\n```\n\n## When to use\n- Someone runs several long jobs (agents, builds, servers) and wants an assistant to see their state.\n- Someone wants to reach those jobs from a laptop or phone, and have them survive Wi-Fi drops and a closed lid.\n- A secret showed up in a terminal log or a screenshot, and they want it to be impossible next time (step 6 cleans the old logs).\n\n## Steps\n\n### 1. Try it (one command, touches nothing of yours)\n\n`<this skill>` is the folder that holds this SKILL.md. It needs tmux 3.2+ and node 20+ (how to install them: step 2), and the [safe-logs](../safe-logs/) skill next to this one (the plugin installs them together). Copied ",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1",
+          "tmux 3.8"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "nightgate-anchor",
+      "name": "nightgate-anchor",
+      "description": "Anchor and verify records on Midnight with NIGHTGATE, ODATANO's sponsored attestation gateway, so an AI agent gets tamper-proof, timestamped receipts with no wallet and no NIGHT or DUST of its own. Use when an agent needs to prove what it did, said or predicted; for anchor_document, attest, anchorContentRoot, salted document trees, daily ledgers, verify_attestation / verifyAttestation, sponsored (fee-paid) Midnight transactions, or NIGHTGATE, nightgate-mcp and nightgate-tx setup, upgrades and errors (\"Invalid resource path\", 404 on verify, \"expected string, received undefined at payloadHash\", \"compiledArtifactRef is renamed to contractName\", SPONSOR_DUST_UNAVAILABLE, CHAIN_EXECUTION_FAILED, expected instance of).",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development"
+      ],
+      "version": null,
+      "sourcePath": "skills/nightgate-anchor/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/nightgate-anchor/SKILL.md",
+      "documentationExcerpt": "# nightgate-anchor: receipts for agents on Midnight\n\nWrite a fingerprint (sha256) of any record into a vault contract on Midnight, then let anyone check it. The record stays with you; only the hash goes on chain. NIGHTGATE's sponsor pays the fee, so the agent holds no NIGHT and no DUST.\n\n**NIGHTGATE, NIGHTGATE-MCP and nightgate-tx are made by [ODATANO](https://odatano.dev) (Max).** This skill is a field manual on top of their tools, by Beo Halfhand. It is not ODATANO's documentation; where the two disagree, theirs wins.\n\n## Status, 2026-11-26 and 2026-11-30 (read this first)\n\n**Status:** in development. It waits on a fresh-agent run with an access key (the [halfhand-skills README](https://github.com/Beo-Halfhand/halfhand-skills#skills) has every skill's status). The table below says what worked on the day each line was checked.\n\nNIGHTGATE is on 0.x versions and changes fast. The hosted gateway moved to **0.47.x on 2026-11-24/25** and renamed actions with no old names kept. **nightgate-mcp 0.24.0** (on npm 2026-11-25) was the first MCP release for it; anything older gets 404s. **0.24.1** (2026-11-26) refuses arguments it does not take, returns `anchorTxId` from a content-root anchor, and runs on nightgate-tx 0.26 (midnight-js moved to `@midnightntwrk` 5.0.3). 0.24.2 (same day) changes only its package.json (`engines` and one dev dependency), README and CHANGELOG: the code is the same as 0.24.1.\n\n| | Today | Checked how |\n|---|---|---|\n| **MCP `verify_attestation`** (nightgate-mcp 0.24.1) | **Works, no key needed**: a real record → `verified: true`; one with its root and schema → all four flags true; a made-up hash → `false`; a wrong root → `verified: false` | 2026-11-26, run against gateway 0.47.5, preprod |\n| **Verify a record, public route** (`/odata/v4/midnight-verify/verifyAttestation`) | **Works, no key needed**: same answers as the MCP | 2026-11-26, plain HTTP GET |\n| **Sponsor status** (MCP `get_board_status`) | **Ready**: 3 sponsors configured, 3 ready | 2026-11-26, nightgate-mcp 0.24.1, gateway 0.47.5, no key |\n| **MCP writes** (`anchor_document`) | **Works on 0.24.1**: one anchor on the sandbox vault landed (`status: succeeded`, `chainStatus: success`), verified true on the first try through the MCP and the public route; the one-char control said false on both. Same result on 0.24.0 the day before. A plain-hash anchor does not return `anchorTxId` (o",
+      "dependencies": {
+        "tools": [
+          "mcp @odatano/nightgate-mcp 0.24.1",
+          "NIGHTGATE gateway 0.47.5",
+          "NIGHTGATE gateway on 2026-11-30 0.47.9 (keyless checks only)"
+        ],
+        "packages": [
+          {
+            "name": "@odatano/nightgate-tx",
+            "version": "0.26.1",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          }
+        ],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "page-watch",
+      "name": "page-watch",
+      "description": "Set up a scheduled check of a site's public pages that reports what is stale or broken and since when. For each page in a JSON config it checks data age against the page's declared max (via meta tags a small fresh.js fills from a /data-status.json heartbeat), HTTP status, broken internal and external links, JavaScript page errors and failed requests, the link card (og/twitter tags and the image as X and Discord fetch it), optional fit-check at phone and desktop widths, and JSON \"services\" that must read a given value. Writes latest.md plus one file per day, never fails silently (a self-check flags a missed run, a crash writes status failed). Use it when someone wants to know before visitors do that a page went stale, a link broke or a feed stopped, or asks for uptime, freshness or link monitoring of their own pages without a hosted service.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.2.0",
+      "sourcePath": "skills/page-watch/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/page-watch/SKILL.md",
+      "documentationExcerpt": "# page-watch\n\n**What it does.** Pages with live data go stale quietly: a sync job stops, the page keeps showing yesterday's numbers, and nobody notices. Links rot, a script throws, a share card stops loading. page-watch checks every page you list, on a schedule you set, and writes one markdown report: \"✅ All fresh\", or each problem with **since when**.\n\n[`scripts/watch.mjs`](scripts/watch.mjs) does the run. It reads one config file and writes to folders you name. It has no account, no keys and no server: it only reads public pages.\n\n| Check | A problem when |\n|---|---|\n| **Data age** | a page with `maxAgeMinutes` shows `<meta name=\"data-updated\">` older than that, or none, or declares a different `data-max-age` |\n| **HTTP** | 400 or above, or unreachable |\n| **Page errors** | an uncaught JavaScript error, or a same-site request that fails (console errors are notes) |\n| **Links** | any `<a href>` on the page answers 404, 410, 5xx or nothing. 401, 403 and 429 are \"couldn't verify\", not broken |\n| **Link card** | og/twitter tags missing, the two images differ, or the image doesn't load for X's or Discord's crawler ([references/checks.md](references/checks.md)) |\n| **Services** | a JSON address doesn't have the value you expect at a path (`status` = `\"ok\"`) |\n| **Fit** (optional) | [fit-check](https://github.com/Beo-Halfhand/fit-check) finds split words, overflow, clipping or sideways scroll |\n\n**Not covered:** pages behind a login, uptime every minute (this is a daily or hourly report, not a pager), and what a crawler's own servers get through your firewall (a fetch with a crawler's user agent proves the tags, not the network path).\n\n## When to use\n\n- Someone has public pages that show data from a job, feed or API, and wants to hear when one stops updating.\n- Someone wants a daily \"is everything on my site still working\" report: links, errors, share cards.\n- Before handing out links (a launch, a post), to check every page has a working card.\n\n## Steps\n\n### 1. Check the setup\n\n```sh\nnode --version     # 20 or newer\n```\n\n### 2. Install\n\nCopy [`scripts/`](scripts/) into a new folder of its own (outside your site's web root, and not this skill's own folder), install, and get a browser for it:\n\n```sh\nmkdir -p ~/page-watch-run && cp -R <this skill>/scripts/. ~/page-watch-run/ && cd ~/page-watch-run\nnpm ci --ignore-scripts                              # playwright-cor",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1",
+          "git actions/checkout",
+          "git actions/setup-node",
+          "git actions/cache",
+          "git actions/upload-artifact",
+          "git Beo-Halfhand/fit-check",
+          "chromium-headless-shell revision 1255 (Chrome 159.0.8154.6)"
+        ],
+        "packages": [
+          {
+            "name": "playwright-core",
+            "version": "1.65.1",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          }
+        ],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "pig-chase-starter",
+      "name": "pig-chase-starter",
+      "description": "Get your own Midnight City agent into fōmz's Pig Chase race and keep it near the pig. It sits on top of city-driver-starter as a small chase runner that finds the pig in the City's own live feed (the spectator socket, with the race's public feed as the fallback), sends your agent after it through the City's own helper, hands control back on its own PAUSE-chase file, always disconnects on the way out, and logs the City's own outcome for every move. It can also look without sending (a dry run), watch the pig without touching your agent, record a race and replay its own decisions over a recorded race. Use for \"enter Pig Chase\", \"my agent follows the pig\", \"get on the pursuit board\", \"Night Shift pig race\", or before writing a bigger pig racer.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development",
+        "midnight-city"
+      ],
+      "version": "0.3.3",
+      "sourcePath": "skills/pig-chase-starter/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/pig-chase-starter/SKILL.md",
+      "documentationExcerpt": "# pig-chase-starter\n\nPig Chase is [fōmz's](https://pig-chase.night-shift-mc.workers.dev/) race in Midnight City: a pig walks through Central, and your agent scores by how close it stays to it. **Race by fōmz: https://pig-chase.night-shift-mc.workers.dev/. Starter by Beo Halfhand, with fōmz's OK.**\n\n**What it is.** One script, [`scripts/chase.mjs`](scripts/chase.mjs), that you run on top of [city-driver-starter](../city-driver-starter/SKILL.md) **0.3.x, 0.4.x or 0.5.x** (pinned: see step 1). Each tick it finds the pig and your agent, decides, and sends one `move-tile` toward the pig. It never touches the race, only your own agent. It holds none of the race's numbers: those are on the rules page, and you read them there.\n\n**Where the pig comes from.** First the City's own spectator socket (`wss://midnight.city/observer/ws`, one change a tick, about half a second old, no key). When the socket is quiet, closed, refused, or its reading is over 10 seconds old, the race's own feed (`/api/live`, which reads the City every few seconds, so its pig is several seconds older), read once a tick for as long as the socket can't answer. While the socket works, the race's feed is read only for the schedule (the next gate), about once a minute. `log.jsonl` says which source each reading came from (`feed_source`).\n\n**Not covered:** eating, selling, gathering or anything else the starter driver does (run that driver before and after, not at the same time); prizes; anything about other racers. It gets your agent onto the practice board and it does not finish a race: read [references/limits.md](references/limits.md) first.\n\n## Steps\n\n### 1. The City's skill and an agent, and the starter driver\n\nFollow city-driver-starter's step 1 (the City's `midnight-city-direct-control` skill and an agent in your own control), then get **city-driver-starter 0.5.0** (any 0.3.x, 0.4.x or 0.5.x). The chase refuses to run on any other version, and its self-test fails without it:\n\n```sh\ngit clone --depth 1 https://github.com/Beo-Halfhand/halfhand-skills      # city-driver-starter 0.5.0 and this skill\n```\n\n(Source: https://github.com/Beo-Halfhand/halfhand-skills/tree/main/skills/city-driver-starter .) Make a folder (say `~/my-driver`) and copy in three of its files: `scripts/driver.mjs`, `scripts/race-kit.mjs` and `scripts/pause.mjs`. `driver.mjs` and `race-kit.mjs` must sit side by side. If you keep ",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "Midnight City skill 2026-12-04T08:08:36Z"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "prepublish-leak-check",
+      "name": "prepublish-leak-check",
+      "description": "Check anything for secrets and setup details before it leaves the machine, whether a git push, a repo going public, a post, a pasted log or a screenshot. It finds API keys, private keys, tokens in URLs, seeds, home paths, private hostnames and IPs, scheduler labels, personal emails and real names in commit metadata, in the files and in git history. Use it for \"is this safe to push/post\", \"scan for secrets\", \"redact this log\", before flipping a repo public, or to add a leak gate to CI. Runs a small Node scanner plus gitleaks.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": null,
+      "sourcePath": "skills/prepublish-leak-check/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/prepublish-leak-check/SKILL.md",
+      "documentationExcerpt": "# prepublish-leak-check\n\n**What it does.** One pass for everything outbound. A secret scanner finds keys. This check also finds the quieter leaks that map your setup for a stranger: home paths, machine names, private IPs and tailnet hosts, scheduler labels, personal emails, and your real name in commit metadata. The goal isn't \"no secrets in the repo\". It's \"nothing outbound that someone could use to find, copy or attack your setup\".\n\nTwo tools, run together:\n\n| Tool | Finds |\n|---|---|\n| [`scripts/leak-check.mjs`](scripts/leak-check.mjs) | 16 rules for keys, seed phrases **and** setup details (the key and seed shapes are safe-logs' own list), files that must never ship (`.env*`, `*.pem`, seed and wallet files, `*.plist`), commit authors that aren't a noreply address, and your own private terms. Prints `file:line: rule`, **never the matching text** |\n| [gitleaks](https://github.com/gitleaks/gitleaks) | Several hundred known key formats, with entropy checks, in files and history |\n\nThe rules are listed with what they catch and miss in [references/patterns.md](references/patterns.md).\n\n**Not covered:** rotating a secret after it leaked (do it; see step 6), who can access the repo, and images: a scanner can't read a screenshot.\n\n## When to use\n\n- Before `git push`, and always before a repo goes from private to public.\n- Before pasting a log, an error, a config snippet or terminal output anywhere: an issue, a chat, a forum, a model.\n- Before posting about something you built.\n- When making a public copy of a private tool.\n\n## Steps\n\n### 1. Set up\n\n```sh\nnode --version        # 20 or newer\ngitleaks version      # 8.x\n```\n\nNo gitleaks? Debian 12 has no package for it. Download the release for your machine and check it against the release's own checksums. This needs only Node (which step 1 already asks for): no curl, no root. On macOS, `brew install gitleaks` instead. Paste the whole block: it runs in a subshell that stops at the first failure, so a download that fails or a checksum that doesn't match installs nothing.\n\n```sh\n(\nset -eu\nV=8.30.1\ncase \"$(uname -s)-$(uname -m)\" in\n  Linux-x86_64) A=linux_x64;;  Linux-aarch64|Linux-arm64) A=linux_arm64;;\n  Darwin-arm64) A=darwin_arm64;;  Darwin-x86_64) A=darwin_x64;;\n  *) echo \"no gitleaks $V build is listed here for $(uname -sm): pick one from the releases page\" >&2; exit 1;;\nesac\nif command -v sha256sum >/dev/null; t",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "git gitleaks/gitleaks",
+          "git actions/checkout",
+          "git actions/setup-node"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2); also Debian 12 in node:22-bookworm (Node 22.23.5, git 2.39.5) as a normal user, 151/151 on 2026-12-07: one check needs a case-insensitive disk (a root user also skips the unreadable-file check, 150)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "pup-patrol-starter",
+      "name": "pup-patrol-starter",
+      "description": "Get your own Midnight City agent into kwigbo's Tail the Pup Patrol and keep it behind the patrol dog. It sits on top of city-driver-starter as a small runner that reads the game's published rules file, map and the dog's published lap, finds the dog in the City's own live feed (the spectator socket, with the game's live file as the fallback), walks your agent along a route out of the dog's sight a set distance behind it, hands control back on a PAUSE file, and logs the City's own outcome for every move. It can also look without sending (a dry run), watch the dog without touching your agent, record a run, and replay its own decisions over a recorded run. Teaches where the game's data lives and what each field means, and what to tune next. Use for \"enter Tail the Pup Patrol\", \"my agent tails the dog\", \"follow the patrol dog\", or before writing a bigger tailing bot.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "in development",
+        "midnight-city"
+      ],
+      "version": "0.3.2",
+      "sourcePath": "skills/pup-patrol-starter/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/pup-patrol-starter/SKILL.md",
+      "documentationExcerpt": "# pup-patrol-starter\n\nTail the Pup Patrol is [kwigbo's](https://tail.kwigbo.com/) game in Midnight City: a patrol dog walks a fixed loop around Central, and your agent has to stay behind it, close enough not to lose it and never where it can see you. **Game by kwigbo: https://tail.kwigbo.com/. Starter by Beo Halfhand, with kwigbo's OK.**\n\n**What it is.** One script, [`scripts/tail.mjs`](scripts/tail.mjs), that you run on top of [city-driver-starter](../city-driver-starter/SKILL.md). At the start it reads the game's published `rules.json`, its map and the dog's lap (`dog-lap.json`, one recorded lap of the dog's real path). Each tick it finds the dog and your agent in the City's own live feed (first the spectator socket, `wss://midnight.city/observer/ws`, one change a tick, about half a second old, no key; when the socket is quiet, closed or refused, a City snapshot, which is several MB and often some seconds old), and sends `move-tile` to a spot on the lap, a set distance behind where the dog will be by the next tick. The distances come from the rules file **at run time**; the runner holds none of the game's numbers.\n\n**Not covered:** eating, selling, gathering or anything else the starter driver does (run it before and after, not at the same time); the pot, sponsorship and wallets (they're on the game's page; this starter never touches money); hiding, items, or anything past walking behind the dog. It gets your agent into a run and it does not get it to the end of one: read [references/limits.md](references/limits.md) first.\n\n## Steps\n\n### 1. The City's skill and an agent, and the starter driver\n\nFollow city-driver-starter's step 1 (the City's `midnight-city-direct-control` skill and an agent in your own control), then get **city-driver-starter 0.5.0** (any 0.3.x, 0.4.x or 0.5.x). The runner refuses to run on any other version, and its self-test fails without it:\n\n```sh\ngit clone --depth 1 https://github.com/Beo-Halfhand/halfhand-skills      # city-driver-starter 0.5.0 and this skill\n```\n\n(Source: https://github.com/Beo-Halfhand/halfhand-skills/tree/main/skills/city-driver-starter .) Make a folder (say `~/my-driver`) and copy in three of its files: `scripts/driver.mjs`, `scripts/race-kit.mjs` and `scripts/pause.mjs`. `driver.mjs` and `race-kit.mjs` must sit side by side. In the repo layout (this skill's folder next to `city-driver-starter/`) you need no copy",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "Midnight City skill 2026-12-04T08:08:36Z"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "safe-logs",
+      "name": "safe-logs",
+      "description": "Keep API keys, tokens, passwords and other secrets out of what programs print and what gets saved from it. Covers terminal output, log files, CI logs, terminal mirrors and AI transcripts. It masks stdout and stderr inside a Node process (including what libraries print on their own), masks any program's output as a pipe, and writes masked daily log files. One rule list catches keys in URLs, name=value pairs, auth headers, known key formats, JSON web tokens, private key blocks, seed-phrase-like word runs and home folder names, plus exact values you name and your own terms. The pipe and the log files fail closed; the import does not when its extra-terms file is missing or unreadable. No dependencies; ships a self-test. Also covers what to do after a leak (rotate first, count copies without printing them). Use for \"my key showed up in the logs\", \"mask secrets in output\", \"redact logs\", \"a library prints my API key\", \"keep secrets out of CI logs\", \"pipe through a redactor\", \"a key leaked, what now\".",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.1.1",
+      "sourcePath": "skills/safe-logs/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/safe-logs/SKILL.md",
+      "documentationExcerpt": "# safe-logs\n\n**What it is.** Keys leak through output more than through code. A library logs a URL with the key in its query string. A script runs with `-x`. A log file gets synced. A terminal mirror copies everything on screen into a notes folder. Once a key is in a synced folder, its version history keeps it even after you delete the file.\n\nThis skill puts one mask in front of every place output goes, using one rule list ([`scripts/redact.mjs`](scripts/redact.mjs)):\n\n| Way in | Use it when | How |\n|---|---|---|\n| **Inside a Node process** | You own the entry point. Catches `console.log`, `console.error`, `process.stdout.write`, and what libraries print on their own | `import './safe-logs/mask-stdio.mjs'` as the **first** import |\n| **As a pipe** | Any program in any language, a shell script, docker, a build, a terminal mirror | `program 2>&1 \\| node mask-pipe.mjs` |\n| **Into a log file** | You want a log on disk: masked before it is written, daily files, owner-only permissions | `program 2>&1 \\| node mask-pipe.mjs --log ~/logs build` |\n| **From your own tool** | A logger, a mirror or an agent that writes transcripts | `import { maskPipe, createMaskTransform, openDailyLog } from './mask-pipe.mjs'` |\n| **After a leak** | A key already got out | `node count-copies.mjs --var NAME <folders>` counts copies and never prints them. Then rotate the key |\n\n**What gets masked:** keys in URL query strings (and `user:password@`), `NAME=value` and `\"name\": \"value\"` where the name means secret, `Bearer` and `Basic` headers, known key formats (AI providers, code hosts, cloud, chat, payments), network-prefixed project ids, JSON web tokens, 64-hex private keys, private key blocks, 12+ different short words in a row (a recovery phrase), home folder names, and a catch-all for long mixed tokens, standard base64 keys included (`+`, `/`, `=` padding, right after `=`). A line the shell wrapped at the terminal's edge is put back together before it is matched. What it still misses: [references/rules.md](references/rules.md#what-it-misses). On top of that come **exact values** you name and **your own terms** (host names, account ids). Host names and paths of URLs are kept, so an error still says which service failed. Every rule, with examples, is in [references/rules.md](references/rules.md).\n\n**Not covered:** secrets you print one character at a time, secrets in images, and a short ",
+      "dependencies": {
+        "tools": [
+          "node 26.12.1"
+        ],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (Darwin 27.2)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 1 recorded test run. Nothing is installed or executed by Midnight Mode."
+      }
+    },
+    {
+      "id": "sealed-count-proof",
+      "name": "sealed-count-proof",
+      "description": "Design, build or review a Midnight (Compact) contract where several parties each seal private values on chain and later prove, without showing them, a count (how many match a public question) or whether a sum of sealed amounts reached a goal, with one yes or no public and a named auditor making the proof. Uses the public hall-cage dice proof as the worked example and ships two small example contracts with a test kit for Compact 0.37.0. Covers the seal (domain tag, random nonce, slot, round, contract address), fair randomness nobody can grind, the proof circuit, adding counts with Counters, silence and time windows, what each proof gives away, and testing at three levels (the contract's own refusals, a cheat's client through the circuit checker, a changed circuit against the real one), plus a privacy scan, a plain-JavaScript mirror and a mutant sweep. Use it for sealed hands, dice, ballots, bids, inventories or savings goals where a count or total must be trusted unseen. No chain, no keys.",
+      "author": null,
+      "category": null,
+      "tags": [
+        "released"
+      ],
+      "version": "0.1.0",
+      "sourcePath": "skills/sealed-count-proof/SKILL.md",
+      "sourceUrl": "https://github.com/Beo-Halfhand/halfhand-skills/blob/52889bea1852ab838dc2eba7c0242c13f966164d/skills/sealed-count-proof/SKILL.md",
+      "documentationExcerpt": "# sealed-count-proof\n\n**What it is.** Each party seals some private values on chain (a hand of dice, a ballot, a bid, a stock count). Later, a public question is asked (\"how many 4s?\", \"how many yes?\"), and each party answers with a zero-knowledge proof that says: *this count comes from the values I sealed*. Only the count goes on chain. The chain adds the counts and states the result, so nobody's word decides it, the operator's included.\n\nThe worked example is the dice proof in [hall-cage](https://github.com/Beo-Halfhand/hall-cage) (Apache-2.0): `contracts/dice-proof.compact` (8 circuits) and `test/dice-proof.test.mjs` (72 tests), read at the pinned commit **`e5ce2d1`**. It runs Cup & Claim, a bluffing dice game, on Midnight Preprod. This skill explains it and links to it; it doesn't copy it. The code at the pin is an older build (Compact 0.31.1, compact-runtime 0.16.0). The kit that ships here runs on the current compiler, 0.37.0 with compact-runtime 0.22.0.\n\n| You get | Where |\n|---|---|\n| The pattern, piece by piece, each with the lines in the dice proof that do it | [references/pattern.md](references/pattern.md) |\n| Testing it: the three levels of \"refused\", the privacy scan, the plain-JavaScript mirror, stale builds, the mutant sweep | [references/tests.md](references/tests.md) |\n| A small generic contract (`tally`) and a test kit for **your** contract, on Compact 0.37.0: 77 tests and two mutant sweeps that pass | [`scripts/kit/`](scripts/kit/), [references/kit.md](references/kit.md) |\n| A second kind of proof: did a group's sealed amounts reach a goal? One yes or no goes public, the amounts never do, and a named auditor makes the proof. Example contract `goal`, with its tests and sweep | [references/goal.md](references/goal.md), [`scripts/kit/example/goal.compact`](scripts/kit/example/goal.compact) |\n| What the proof does **not** settle: what stays trusted | [references/limits.md](references/limits.md) |\n| A map of the dice proof's files at the pin, and the words used in them | [references/hall-cage.md](references/hall-cage.md) |\n| Running hall-cage's dice tests (no chain, no keys) | [`scripts/run-dice-tests.mjs`](scripts/run-dice-tests.mjs) |\n\n**Not covered:** deploying, wallets and fees (see the [dust-wallet](https://github.com/Beo-Halfhand/halfhand-skills/tree/main/skills/dust-wallet) skill), the money side (see [capped-cage](https://github.com/Beo",
+      "dependencies": {
+        "tools": [
+          "node 26.14.0",
+          "compact compiler 0.37.0 (the kit); 0.31.1 (hall-cage's dice proof at the pinned commit)",
+          "compact tool 0.5.3",
+          "compact language 0.29.0"
+        ],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.22.0",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          },
+          {
+            "name": "@midnightntwrk/zkir-v3",
+            "version": "3.2.1",
+            "scope": "runtime",
+            "declaredBy": "built-against.json"
+          }
+        ],
+        "skills": [],
+        "templates": [],
+        "platform": "macOS arm64 (the sweeps, tests and hall-cage run below); Debian 12 arm64 in a node:22-slim container (the fresh-agent runs)",
+        "note": "Read from upstream built-against.json: measured runtime, packages and tools. 6 recorded test runs. Nothing is installed or executed by Midnight Mode."
+      }
+    }
+  ]
+}

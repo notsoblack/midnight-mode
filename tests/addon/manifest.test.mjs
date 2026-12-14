@@ -23,7 +23,10 @@ test("Built add-on has the required directory identity and local renderer assets
     "dist/midnight-mode/renderer/app.js",
     "dist/midnight-mode/renderer/styles.css",
     "dist/midnight-mode/renderer/catalog/midskills.json",
+    "dist/midnight-mode/renderer/catalog/halfhand-skills.json",
     "dist/midnight-mode/renderer/LICENSE.midskills",
+    "dist/midnight-mode/renderer/LICENSE.beo-skills",
+    "dist/midnight-mode/renderer/NOTICE.beo-skills",
   ]) assert.ok(fs.existsSync(file), `missing ${file}`);
   assert.equal(fs.existsSync("dist/midnight-mode/main"), false);
   const renderer = fs.readFileSync("dist/midnight-mode/renderer/app.js", "utf8");

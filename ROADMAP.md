@@ -16,11 +16,11 @@
 
 ## M2 — halfhand-skills source
 
-- Implement Beo's adapter for `skills/<id>/SKILL.md`.
-- Preserve Apache-2.0, NOTICE, `built-against.json` versions, measured runtime
-  and test provenance; do not treat `tools/` as skills.
-- Add source fixtures/tests and enable the second catalog through
-  `integrations/sources.json`.
+- [x] Implement Beo's adapter for `skills/<id>/SKILL.md` (18 skills).
+- [x] Preserve Apache-2.0, NOTICE, `built-against.json` versions, measured
+  runtime and test provenance; `tools/` is not treated as skills.
+- [x] Add catalog tests and enable the second catalog through
+  `integrations/sources.json` (61 skills total).
 
 ## M3 — supported live Vault bridge
 
