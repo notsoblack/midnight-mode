@@ -1,0 +1,22 @@
+{
+  "name": "midnight-mode",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Midnight ecosystem skill catalog and MosAIc Vault proof of concept",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync:midskills": "node integrations/midskills/adapter/sync.mjs",
+    "build:addon": "node scripts/build-addon.mjs",
+    "build:core-bridge": "node scripts/build-core-bridge.mjs",
+    "test:unit": "npm run build:addon && node --test tests/catalog/*.test.mjs tests/vault/plans.test.mjs tests/addon/manifest.test.mjs",
+    "test:integration": "npm run build:core-bridge && npm run build:addon && node --test tests/vault/mosaic-core.test.mjs tests/addon/manifest-core.test.mjs tests/addon/loading-core.test.mjs",
+    "test": "npm run test:unit && npm run test:integration",
+    "demo": "npm run build:core-bridge && node scripts/demo-vault-poc.mjs",
+    "demo:renderer": "npm run build:addon && node scripts/demo-renderer.mjs",
+    "check": "npm run build:addon && npm test"
+  }
+}

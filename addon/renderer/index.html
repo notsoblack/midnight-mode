@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Mode</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">MosAIc Companion add-on</p>
+      <h1>☾ Midnight Mode</h1>
+      <p class="subtitle">One catalog. Individual skills. Your companions, explicitly assigned.</p>
+    </div>
+    <span id="selection-count" class="selection-count">0 selected</span>
+  </header>
+
+  <nav class="tabs" aria-label="Midnight Mode sections">
+    <button data-view="library" class="active">Skill Library</button>
+    <button data-view="boxes">Vault Boxes</button>
+    <button data-view="companions">Companions</button>
+    <button data-view="diagnostics">Diagnostics</button>
+  </nav>
+
+  <div id="notice" role="status" aria-live="polite"></div>
+  <main id="app"><p class="loading">Loading the pinned skill catalog…</p></main>
+  <footer>
+    References only · no skill scripts executed · no dependencies installed · no Vault writes without Core approval
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

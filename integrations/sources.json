@@ -1,0 +1,7 @@
+[
+  {
+    "id": "midskills",
+    "name": "MidSkills",
+    "catalog": "./catalog/midskills.json"
+  }
+]
