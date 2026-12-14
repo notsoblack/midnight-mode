@@ -1,0 +1,1886 @@
+{
+  "schema": "midnight-mode.catalog/v1",
+  "source": {
+    "id": "midskills",
+    "name": "MidSkills",
+    "repository": "https://github.com/Kali-Decoder/Midnight-Skills",
+    "commit": "5c86f053cb2c93b6ef230d079c2b839962f62388",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/LICENSE",
+    "packageVersion": "1.0.17",
+    "packageAuthor": "Kali-Decoder",
+    "maintainers": [
+      "Kali-Decoder",
+      "tusharpamnani"
+    ],
+    "versionPinsPath": "references/versions.json",
+    "versionPinsUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/references/versions.json",
+    "syncedAt": "2026-12-14T19:08:56.305Z"
+  },
+  "skills": [
+    {
+      "id": "midnightskill",
+      "name": "Midnight Skills Router",
+      "description": "Root router skill for Midnight Network. Use this to select the right sub-skill.",
+      "author": null,
+      "category": "meta",
+      "tags": [],
+      "version": null,
+      "sourcePath": ".agents/skills/midnightskill/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnightskill/SKILL.md",
+      "documentationExcerpt": "It is very likely that you have stale knowledge about building on Midnight Network. \n\nThis file will guide to the right skill with the latest knowledge about Midnight Network.\n\n## Start of every session: load the live version pins\n\n**Package versions and SDK signatures in these skills are point-in-time.** Before you install, pin, or write version-dependent code, fetch the current tested set once per session:\n\n```bash\ncurl -fsS --max-time 5 https://midskills.sevryn.xyz/api/versions\n```\n\nIt returns the same JSON shape as `references/versions.json` (`toolchain`, `packages`, `nodePackages`, `removed`, `scopeNote`). No key, no identifiers sent.\n\n- **It answered:** use those pins for the rest of the session. Where a skill's inline version differs, the live value wins; mention the difference to the user once.\n- **It failed** (offline, timeout, non-JSON): fall back to `midnight-version-matrix/` (the copy from the last skills release) and say you are using the offline set.\n- **Never** install `@latest`, and never guess a version that is in neither. The [support matrix](https://docs.midnight.network/relnotes/support-matrix) outranks both; see `references/volatile.md`.\n\nThen run `midnight-doctor/` on an existing project before debugging anything version-shaped, and use `midnight-common-errors/` to decode error messages.\n\n**Need a specific topic?** Each skill below is standalone. Fetch only the ones relevant to your task. If you are starting from scratch, start with scaffold skill.\n\n## What to Fetch by Task\n\nSkills are split into two tracks. Building a dApp? Stay in **Build a dApp**. **Protocol internals** explain how the node works and are not needed to ship a dApp.\n\n<!-- SKILLS_REGISTRY:TASK_TABLE -->\n### Build a dApp\n\nEverything you need to write, test, and ship a Midnight dApp: setup, Compact, wallets, SDK, and full templates.\n\n| I'm doing... | Fetch these skills |\n|--------------|-------------------|\n| Set up Compact, Docker, and proof server before building | `midnight-environment-setup/` |\n| Understand Midnight's architecture, privacy model, and ZK approach | `why-midnight/` |\n| Compare ZK vs FHE vs MPC for privacy-preserving computation | `zk-vs-fhe-vs-mpc/` |\n| Integrate 1AM wallet for dust-free flow | `1am-wallet/` |\n| Build a React app with wallet connect/disconnect via DApp Connector API | `react-wallet-connector/` |\n| Integrate Dynamic.xyz Midnight wallets ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-environment-setup",
+      "name": "Midnight Environment Setup",
+      "description": "Automatically prepare a Midnight dev environment — Compact, PATH, Docker, proof server, and VS Code extension. Run before building or deploying.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Setup",
+        "Compact",
+        "Docker",
+        "Proof Server"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-environment-setup/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-environment-setup/SKILL.md",
+      "documentationExcerpt": "# Skill: Midnight Environment Setup\n\n## Goal\n\nAutomatically prepare a complete Midnight development environment for the user.\n\nThis skill should always be executed before attempting to build, compile, or deploy any Midnight application if the required tooling is not already installed.\n\n---\n\n## Responsibilities\n\nThe AI assistant should attempt to perform every installation step automatically.\n\nOnly if a step cannot be completed because of permission limitations, operating system restrictions, missing GUI access, or unavailable terminal access should the assistant ask the user to complete that specific step manually.\n\nNever immediately paste installation documentation.\n\n---\n\n# Step 1 — Detect Environment\n\nDetermine:\n\n- Operating System\n- Shell (bash/zsh)\n- Docker availability\n- VS Code availability\n- Compact installation\n- Current PATH\n- Existing compiler version\n\nCommands that may be useful:\n\n```bash\nuname -a\nwhich compact\ncompact --version\ncompact compile --version\ndocker --version\ncode --version\necho $SHELL\n```\n\n---\n\n# Step 2 — Install Compact\n\nIf Compact is not installed, install the devtools release named in the support matrix (Ledger 9.1: **compact 0.5.1**). Use the tagged release, not `releases/latest`:\n\n```bash\ncurl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/download/compact-v0.5.1/compact-installer.sh | sh\n```\n\nDevtools `0.5.2` and `0.5.3` also exist and work, but the matrix lists 0.5.1. Devtools only manage compilers; the version that matters most is the toolchain below.\n\nWait until installation finishes.\n\n---\n\n# Step 3 — Refresh PATH\n\nDetermine shell.\n\nIf zsh:\n\n```bash\nsource ~/.zshrc\n```\n\nIf bash:\n\n```bash\nsource ~/.bashrc\n```\n\nIf Compact still cannot be found, append:\n\n```bash\nexport PATH=\"$HOME/.compact/bin:$PATH\"\n```\n\nReload shell again.\n\n---\n\n# Step 4 — Install the Pinned Compiler\n\nInstall the toolchain from the support matrix, not whatever is newest. A bare `compact update` installs the newest compiler and makes it the default, which can outrun the `compact-runtime` your project pins.\n\n```bash\ncompact update 0.36.1          # Ledger 9.1 toolchain (language 0.28.0, runtime 0.21.0)\n```\n\nTo keep another default for older projects, use `compact update 0.36.1 --no-set-default` and compile with `compact compile +0.36.1 ...`.\n\n---\n\n# Step 5 — Verify Installation\n\nRun each command and compare against the expecte",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "why-midnight",
+      "name": "Why Midnight",
+      "description": "What Midnight is, why it exists, and how it works — public/private state, selective disclosure, and ZK proofs.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Privacy",
+        "ZK-SNARKs",
+        "Architecture"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/why-midnight/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/why-midnight/SKILL.md",
+      "documentationExcerpt": "# What is Midnight?\n\nMidnight is a **data protection blockchain platform**. It addresses a fundamental challenge in blockchain technology: how to use the benefits of distributed ledgers while maintaining the privacy required for sensitive data.\n\nUnlike traditional blockchains where every transaction is permanently visible to all participants, Midnight introduces **selective disclosure** — the ability to prove facts about data without revealing the data itself. This enables blockchain adoption in regulated industries like healthcare, finance, and government services where data protection is not just important, but legally required.\n\n---\n\n# Core concepts\n\n## Data protection blockchain\n\nMidnight maintains two parallel states:\n\n- **Public state:** Traditional blockchain data stored on-chain, visible to all network participants. This includes transaction proofs, contract code, and any intentionally public information.\n- **Private state:** Encrypted data stored locally by users, never exposed to the network. This includes personal information, business data, and any sensitive content that must remain confidential.\n\n## Zero-knowledge proofs\n\nThe bridge between public and private states is zero-knowledge cryptography. Using zk-SNARKs (Zero-Knowledge Succinct Non-Interactive Arguments of Knowledge), Midnight can:\n\n- Verify computations without seeing the input data\n- Prove statements are true without revealing why they're true\n- Generate compact proofs (**128 bytes**) regardless of computation complexity\n- Validate proofs in milliseconds on-chain\n\nFor example:\n\n- A healthcare application can prove a patient qualifies for treatment without revealing medical history.\n- A financial system can verify sufficient account balance without exposing the actual amount.\n\n## Compact programming language\n\nMidnight introduces **Compact**, a domain-specific language based on TypeScript that makes privacy-preserving smart contracts accessible to mainstream developers. Instead of requiring cryptographic expertise, developers write familiar code that compiles into zero-knowledge circuits.\n\n---\n\n# Why Midnight\n\n## Regulations require controlled data use\n\nPrivacy laws demand strong data protection, but public blockchains make all on-chain activity visible by default.\n\nFrameworks such as GDPR, CCPA, and HIPAA require tight control over personal data. Midnight helps by enabling controlled,",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "zk-vs-fhe-vs-mpc",
+      "name": "ZK vs FHE vs MPC",
+      "description": "Compare ZK, FHE, and MPC for privacy-focused DApps — tradeoffs, platforms, and why Midnight uses zk-SNARKs.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Privacy",
+        "ZK",
+        "FHE",
+        "MPC",
+        "Cryptography"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/zk-vs-fhe-vs-mpc/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/zk-vs-fhe-vs-mpc/SKILL.md",
+      "documentationExcerpt": "# ZK vs FHE vs MPC\n\nZK vs FHE vs MPC: which should you use for a privacy-focused DApp?\n\nZero-knowledge proofs (ZK), fully homomorphic encryption (FHE), and secure multi-party computation (MPC) are three different approaches to privacy-preserving computation, each with different tradeoffs. The right choice depends on what needs to stay private and what performance profile your application can tolerate. Midnight uses zero-knowledge proofs, specifically zk-SNARKs, through Compact, a domain-specific smart contract language based on TypeScript.\n\nThis page compares the three cryptographic approaches in depth. For the category-level view first, see how privacy blockchains work.\n\n## Comparison at a glance\n\n| | Zero-knowledge proofs (ZK) | Fully homomorphic encryption (FHE) | Secure multi-party computation (MPC) |\n|---|---|---|---|\n| **What it protects** | Proves a statement is true without revealing the underlying data | Allows computation directly on encrypted data | Allows multiple parties to jointly compute over combined private inputs |\n| **Where computation happens** | The prover generates a proof, locally by default; the network verifies it on-chain | Directly on ciphertext, by a single computing party | Distributed across multiple non-colluding parties |\n| **Typical performance profile today** | Cost concentrates in proof generation; practical for smart contract logic | Overhead applies to every operation on encrypted data; an active area of optimization | Requires coordination and communication between parties; overhead scales with party count |\n| **Example platforms** | Midnight (Compact), Aztec (Noir), Aleo (Leo), Mina, Starknet (Cairo), ZKsync | Zama (TFHE-rs, Concrete, FHEVM), Fhenix, Duality Technologies, OpenFHE, Microsoft SEAL | Partisia Blockchain, Lit Protocol, Threshold Network |\n| **Typical use case today** | Private smart contracts, selective disclosure, identity proofs | Encrypted data processing, confidential analytics, confidential smart contracts | Threshold key management, distributed signing, joint computation without a trusted party |\n\nPlatform examples verified August 2026. Production status changes frequently, so check each platform's own documentation for its current state.\n\n## What is a zero-knowledge proof (ZK)?\n\nA zero-knowledge proof lets one party prove that a statement is true without revealing the data behind it. For example, a p",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "1am-wallet",
+      "name": "1AM Wallet",
+      "description": "Integrate 1AM wallet for dust-free contract deployment and transaction flow on Midnight Network.",
+      "author": null,
+      "category": "wallet",
+      "tags": [
+        "1AM",
+        "Wallet",
+        "Dust-free"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/1am-wallet/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/1am-wallet/SKILL.md",
+      "documentationExcerpt": "**Scope**\nThis skill covers detecting, connecting, and wiring the 1AM browser extension (`window.midnight['1am']`) into a frontend dApp. The wallet proves and balances transactions through the DApp Connector API. 1AM has advertised DUST fee sponsorship through its ProofStation; confirm the current policy with 1AM after the Ledger 9 DUST reset. This skill is generic: replace every `YourContract` / `yourCircuit` / `your-contract` placeholder with your actual contract name and circuit IDs.\n\n> **Ledger 9 (Nov 2026).** Targets Midnight.js **5.0.2**, DApp Connector API **4.1.0**, `ledger-v9` **1.0.2**, `compact-runtime` **0.21.0**, Compact **0.36.1** (`pragma language_version >= 0.28.0`). `setNetworkId` is gone, the `offset: null` indexer patch is no longer needed, and the hand-rolled proof/wallet/midnight providers are replaced by `@midnightntwrk/midnight-js-dapp-connector-proof-provider`. The session code in §3 is the same file `templates/locker-dapp` ships, and that template type-checks and passes `next build`. Make sure users run a Ledger 9 build of the 1AM extension.\n\nSuggested file layout (adapt to your project):\n- `src/lib/midnight.ts` → wallet session and provider wiring (**canonical source:** `references/midnight-session.md`)\n- `src/lib/encryption.ts` → optional payload encryption derived from wallet signature\n- `src/hooks/useContract.ts` → app logic and state orchestration\n- `src/contexts/WalletContext.tsx` → wallet connection state\n\n**Shared references:** `references/midnight-session.md`, `references/gotchas.md`, `references/versions.json`\n\n---\n\n## 1) Dependencies\n\nThe Ledger 9.1 set (checked against npm and the support matrix on 21 Nov 2026):\n\n```bash\nnpm install \\\n  @midnight-ntwrk/compact-runtime@0.21.0 \\\n  @midnight-ntwrk/compact-js@3.0.2 \\\n  @midnightntwrk/ledger-v9@1.0.2 \\\n  @midnightntwrk/dapp-connector-api@4.1.0 \\\n  @midnightntwrk/midnight-js-contracts@5.0.2 \\\n  @midnightntwrk/midnight-js-types@5.0.2 \\\n  @midnightntwrk/midnight-js-utils@5.0.2 \\\n  @midnightntwrk/midnight-js-dapp-connector-proof-provider@5.0.2 \\\n  @midnightntwrk/midnight-js-fetch-zk-config-provider@5.0.2 \\\n  @midnightntwrk/midnight-js-indexer-public-data-provider@5.0.2 \\\n  @midnightntwrk/midnight-js-level-private-state-provider@5.0.2 \\\n  @midnightntwrk/wallet-sdk-address-format@4.0.1\n```\n\n`compact-runtime` / `compact-js` stay on the `@midnight-ntwrk` scope (the compiler's output i",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "react-wallet-connector",
+      "name": "React Wallet Connector",
+      "description": "Scaffold a React + Vite app with DApp Connector API wallet connection, connect/disconnect UI, and unshielded address display.",
+      "author": null,
+      "category": "wallet",
+      "tags": [
+        "React",
+        "DApp Connector",
+        "Wallet"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/react-wallet-connector/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/react-wallet-connector/SKILL.md",
+      "documentationExcerpt": "# React Wallet Connector Skill\n\nThis skill generates a complete, runnable React application that connects to a Midnight wallet extension using the **DApp Connector API**. It covers every file needed: Vite + React + TypeScript scaffold, wallet selection, connection logic, and a `WalletCard` UI component.\n\n**Primary references:**\n- `docs.midnight.network` — React wallet connector guide (DApp Connector API)\n- `llms.txt` — full Midnight documentation index\n- `@midnightntwrk/dapp-connector-api@4.1.0` — current connector package (5 Nov 2026; Ledger 9.1 support matrix). Backwards-compatible with 4.0.x: adds ECDSA (`ecdsa_secp256k1_sha256`) signatures from `signData` (the `Signature` result now carries a `scheme`), and an `InsufficientFunds` error code. New releases publish under `@midnightntwrk`; the legacy `@midnight-ntwrk/dapp-connector-api` is mirrored only \"for now\", so use the new scope\n\n**Key architecture notes:**\n- Wallets inject `InitialAPI` instances on `window.midnight`, each keyed by a **UUID** — never use hardcoded keys like `window.midnight.mnLace`\n- Enumerate wallets with `Object.values(window.midnight)`; when multiple wallets exist, let the user choose\n- Import `@midnightntwrk/dapp-connector-api` as a side effect to augment global `window.midnight` types\n- Request the **shielded** address only when your app actually needs it; the template uses `getUnshieldedAddress()`\n- Network IDs: `'undeployed'` (local), `'preview'`, `'preprod'`, `'mainnet'` — must match the wallet's configured network\n- **Ledger 9 (Nov 2026):** all networks run Ledger 9, so users need a Ledger 9 build of their wallet. **Preview relaunched as a new chain on 7 Nov 2026**: addresses still work, but old balances and contracts are gone, so re-fund from the faucet. Preprod/mainnet service URIs returned by `getConfiguration()` now point at Blockfrost-backed endpoints; treat them as opaque and pass them to the SDK (`dappConnectorNetwork(api)` from `@midnightntwrk/midnight-js-dapp-connector-proof-provider`)\n- Code examples omit CSS styling by design; add your preferred styling solution after scaffolding\n\n**Relationship to other skills:**\n- For full contract deploy + circuit calls via 1AM wallet → use `1am-wallet/`\n- For headless Node.js wallet + tests → use `example-hello-world/` or `midnight-js/`\n- This skill is the **frontend wallet connection foundation** only\n\n---\n\n## 1) Project Struct",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "dynamic-midnight-wallet",
+      "name": "Dynamic Midnight Wallet",
+      "description": "Scaffold React + Vite with Dynamic.xyz Midnight wallets — external (1AM) and embedded MPC: unshielded, shielded, DUST, balances, send.",
+      "author": "Kali-Decoder",
+      "category": "wallet",
+      "tags": [
+        "Dynamic.xyz",
+        "Wallet",
+        "DUST",
+        "1AM"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/dynamic-midnight-wallet/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/dynamic-midnight-wallet/SKILL.md",
+      "documentationExcerpt": "# Dynamic Midnight Wallet\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nGenerate a React + Vite + TypeScript app that connects Midnight wallets through **Dynamic.xyz** (`@dynamic-labs/midnight`). Prefer this over hand-rolled `window.midnight` when the product already uses Dynamic auth/wallet UI.\n\n**Primary references:**\n- [Using Midnight external wallets](https://www.dynamic.xyz/docs/react/wallets/using-wallets/midnight/using-midnight-wallets) — 1AM extension\n- [Using Midnight embedded wallets](https://www.dynamic.xyz/docs/react/wallets/using-wallets/midnight/midnight-embedded-wallets) — social/email MPC\n- [Deploying and calling Midnight contracts](https://www.dynamic.xyz/docs/react/wallets/using-wallets/midnight/midnight-contracts) — embedded settlement provider\n- [Dynamic docs index](https://www.dynamic.xyz/docs/llms.txt)\n- Pin: `@dynamic-labs/midnight@5.12.2` + `@dynamic-labs/sdk-react-core@5.12.2` (+ `@dynamic-labs/sdk-api-core@0.104.0` for `WalletAddressType`). Dynamic ships fast: `5.20.0` (21 Nov 2026, with `sdk-api-core@0.181.0`) is current. Upgrade all three together and re-test, since this skill's code was written against 5.12.2.\n- **Ledger 9 status (21 Nov 2026): NEEDS CHECK for embedded wallets.** Every release through 5.20.0 depends only on `@midnight-ntwrk/dapp-connector-api@4.0.1` (no Midnight.js / ledger packages), so the **external-wallet** path works on Ledger 9 whenever the user's wallet (e.g. a Ledger 9 build of 1AM) does. Connector 4.1.0 is backwards-compatible. **Embedded (WaaS) settlement** runs on Dynamic's infrastructure, and its Ledger 9 support is not verifiable from the npm packages, so confirm with Dynamic before relying on it for mainnet <!-- pin-ok -->\n- Network state after the upgrade: Preview relaunched as a new chain on 7 Nov 2026 (re-fund, re-register DUST); Preprod cleared non-cNIGHT DUST registrations on 9 Nov 2026; mainnet DUST was reset and replayed to cap. The `dustBalance` hooks below will read 0 until registration and generation happen again\n- For contract deploy/calls from external wallets, wire Midnight.js 5 through `@midnightntwrk/midnight-js-dapp-connector-proof-provider` (`references/midnight-session.md`)\n\n**Key architecture notes:**\n- A ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "gero-wallet",
+      "name": "Gero Wallet",
+      "description": "Connect a Midnight dApp to Gero Wallet via the standard DApp Connector API 4.1.0: balances, in-wallet DUST from NIGHT/cNIGHT, delegated proving, prove-fund-submit.",
+      "author": "Kali-Decoder",
+      "category": "wallet",
+      "tags": [
+        "Gero",
+        "Wallet",
+        "DUST",
+        "DApp Connector"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/gero-wallet/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/gero-wallet/SKILL.md",
+      "documentationExcerpt": "# Gero Wallet\n\n**Scope:** connect a Midnight dApp to Gero Wallet through the standard Midnight DApp Connector API, read unshielded, shielded, and DUST balances, generate DUST inside the wallet, delegate proof generation to the wallet, and submit transactions. Gero is a multi-chain, non-custodial browser-extension wallet (Cardano-first) and an official Midnight Network partner, open source since 2.7.0. There is no Gero-specific SDK: the dApp talks to Gero through the standard connector, exactly as it talks to 1AM or Lace. What is unique to Gero is the wallet-side story: in-wallet DUST generation from both native NIGHT and cNIGHT, a choice of proof server, and Stagenet as the dev test network.\n\n> **Ledger 9 status (22 Nov 2026): NEEDS CHECK.** The latest Gero release, 2.7.2 (7 Oct 2026), predates the Ledger 9 upgrade (mainnet 6 Nov 2026, Preprod 9 Nov 2026), and its release notes say nothing about Ledger 9. The 2.7.1 notes describe mainnet and Preprod as ledger 8, which is stale now. Midnight docs state a wallet on Wallet SDK 1.x cannot transact on mainnet after the upgrade. **Do not rely on Gero for Ledger 9 mainnet or Preprod until Gero confirms support or ships a newer release.** Check https://github.com/Gero-Labs/gerowallet/releases and the Chrome Web Store listing before presenting Gero as mainnet-ready. This skill is written against the verified 2.7.2 behavior plus the Ledger 9.1 connector and SDK pins; the Gero-side Ledger 9 support is the one unverified load-bearing fact.\n\n**Primary references:**\n\n- Gero Midnight complete guide: https://gerowallet.io/blog/midnight-blockchain-wallet-complete-guide/\n- Gero Midnight wallet page: https://gerowallet.io/midnight-wallet/\n- Gero Wallet releases: https://github.com/Gero-Labs/gerowallet/releases (2.7.1: https://github.com/Gero-Labs/gerowallet/releases/tag/v2.7.1, 2.7.0: https://github.com/Gero-Labs/gerowallet/releases/tag/v2.7.0)\n- Gero repo (Apache 2.0): https://github.com/Gero-Labs/gerowallet\n- Chrome Web Store, Gero Dashboard: https://chromewebstore.google.com/detail/gero-dashboard/bgpipimickeadkjlklgciifhnalhdjhe\n- Midnight docs, React wallet connect (connector guide): https://docs.midnight.network/guides/react-wallet-connect\n- Midnight docs, DApp Connector API release notes (4.1.0): https://docs.midnight.network/relnotes/dapp-connector-api\n- Midnight docs, support matrix: https://docs.midnight.network/relno",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "example-passport-dapp",
+      "name": "Example Passport Dapp",
+      "description": "Runnable Midnight Passport foundations demo — passkey onboarding, custody deploy, Night ID, deposit, localnet via npm run demo.",
+      "author": "Kali-Decoder",
+      "category": "full-template",
+      "tags": [
+        "Passport",
+        "Template",
+        "Passkey",
+        "Localnet"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-passport-dapp/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-passport-dapp/SKILL.md",
+      "documentationExcerpt": "# Example: Midnight Passport DApp\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nEnd-to-end **MN Passport foundations** demo: onboard with a passkey → deploy a custody contract → bind `alice.night` → deposit Night → explore custody workspace → logout/login restore.\n\n**Runnable template:** `templates/passport-dapp/`. It was ported to Ledger 9 on 21 Nov 2026: Compact 0.36.1, runtime 0.21.0, Midnight.js 5.0.2, Wallet SDK 2.0.1, and `infra/` images node 2.1.101 / indexer 4.4.101 / proof server 9.0.2. `npm test` passes (23 tests), and the Node code plus `app/` type-check and build. The localnet lifecycle suites and browser E2E have not been re-run on the Ledger 9 stack yet.  \n**Integration API skill:** `midnight-passport/`\n\n**What this skill produces / runs:**\n- Vite React app (`app/`)\n- Compact contracts: `account`, `faucet`, `identity_registry`\n- Platform-neutral wallet client (`src/wallet/`)\n- Localnet Docker stack + one-command `npm run demo`\n- Lifecycle tests + headless E2E\n\n**Not production:** recovery shares on public ledger (TODO PVSS); hash-preimage auth (Schnorr deferred); genesis-funded deposits.\n\n---\n\n## Workflow\n\n1. Copy `templates/passport-dapp/` (or work in-place)\n2. Install root + `app/` dependencies\n3. Ensure Docker + Compact on PATH\n4. `npm run demo` → open http://localhost:5173/\n5. Create passkey (or use `?demoMode=local`) → deposit → workspace\n6. Optional: `npm run demo:e2e`, `npm test`, lifecycle scripts\n\n---\n\n## 1) Project structure\n\n```\ntemplates/passport-dapp/\n├── package.json                 # compile, demo, lifecycle tests\n├── scripts/demo-local.mjs       # env + compile + docker + deploy + vite\n├── infra/                       # docker-compose localnet + proof server\n├── contracts/\n│   ├── account.compact          # per-user custody\n│   ├── faucet.compact           # demo funding\n│   └── identity_registry.compact\n├── src/\n│   ├── wallet/                  # PassportAccount, IdentityRegistry, witnesses\n│   ├── node/                    # localnet wallet/providers\n│   └── tests/                   # lifecycle-night, shielded, grants, recovery\n├── app/                         # Vite + React UI\n│   ├── src/lib/{passkey,session,midnight,providers}.ts\n│   └── src/views/{O",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-http-client-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-node-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-abstractions",
+            "version": "3.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-dust-wallet",
+            "version": "5.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-facade",
+            "version": "5.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-hd",
+            "version": "4.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-shielded",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-unshielded-wallet",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "bip39",
+            "version": "^3.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "rxjs",
+            "version": "^7.8.2",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "ws",
+            "version": "^8.19.0",
+            "scope": "runtime",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "@types/ws",
+            "version": "^8.18.1",
+            "scope": "development",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "tsx",
+            "version": "^4.21.0",
+            "scope": "development",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.9.3",
+            "scope": "development",
+            "declaredBy": "templates/passport-dapp/package.json"
+          },
+          {
+            "name": "vitest",
+            "version": "^3.2.4",
+            "scope": "development",
+            "declaredBy": "templates/passport-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/passport-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/passport-dapp",
+            "packageName": "mn-passport-foundations-demo",
+            "packageVersion": "0.1.0"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "midnight-passport",
+      "name": "Midnight Passport",
+      "description": "Integrate Midnight Passport — passkey device secrets, custody accounts, Night ID registry, PassportAccount client API.",
+      "author": "Kali-Decoder",
+      "category": "wallet",
+      "tags": [
+        "Passport",
+        "Passkey",
+        "Night ID",
+        "Custody"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-passport/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-passport/SKILL.md",
+      "documentationExcerpt": "# Midnight Passport (integration)\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nMidnight Passport is the **identity + custody** layer: a user creates a passkey, gets a Night ID (`alice.night`), and lands on a **contract-custodied** account without seeing a seed phrase.\n\nThis skill teaches agents how to **implement** Passport pieces in an app. For a clone-and-run localnet demo, use `example-passport-dapp/` + `templates/passport-dapp/`.\n\n**What this skill produces:**\n- Passkey → 32-byte device secret (PRF) helpers\n- `PassportAccount` deploy/connect + custody circuits\n- `IdentityRegistry` register / lookup\n- Witness private-state pattern (`device_secret`, `grant_secret`, `recovery_secret`)\n- Session rules (never persist secrets)\n\n**Runnable code:** `templates/passport-dapp/`  \n**Related:** `example-passport-dapp/`, `compact/`, `midnight-js/`, `token-transfers/`, `security/`\n\n**Prototype caveats (do not hide from the user):**\n- Auth = **hash-preimage** of device secret (Schnorr / full MIP-0013 arms deferred in this foundations cut)\n- Recovery Shamir shares are stored **in public ledger state** — placeholder for PVSS; **do not ship as-is**\n- `transientHash` commitments: not guaranteed stable across Compact versions. The 0.31 → 0.36.1 move was checked and produces identical commitments, but re-check before every toolchain upgrade\n- One Compact contract **per account**\n- Localnet demo funds deposits from a genesis wallet\n\n---\n\n## Workflow\n\n1. Derive device secret (passkey PRF or explicit demo secret)\n2. Deploy custody `account` contract with device + recovery commitments (+ Shamir shares)\n3. Register handle → account on `identity_registry`\n4. Persist **session metadata only** (address, alias, credential id) — re-derive secret on unlock\n5. Call custody circuits via `PassportAccount` (`deposit_night`, withdraw, grants, devices, recover)\n\n---\n\n## Architecture\n\n```mermaid\nflowchart LR\n  Passkey[\"WebAuthn passkey + PRF\"] --> DeviceSecret[\"deviceSecret Bytes32\"]\n  DeviceSecret --> Deploy[\"PassportAccount.deploy\"]\n  Deploy --> Custody[\"account.compact per user\"]\n  Custody --> Registry[\"identity_registry.register_identity\"]\n  Registry --> Handle[\"alice.night\"]\n  DeviceSecret --> Unlock[\"PassportAcc",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "compact",
+      "name": "Compact",
+      "description": "The Compact smart contract language for Midnight Network. TypeScript-like DSL that compiles to ZK circuits.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Compact",
+        "Circuits",
+        "Witnesses"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/compact/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/compact/SKILL.md",
+      "documentationExcerpt": "# Compact Language Skill\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nCompact is Midnight's smart contract language. It looks like TypeScript but compiles to zero-knowledge circuits. The compiler handles all cryptographic machinery — you write business logic.\n\n> **Toolchain (Ledger 9.1, Nov 2026):** Compact toolchain **0.36.1**, language version **0.28.0**, `@midnight-ntwrk/compact-runtime` **0.21.0**. Install with `compact update 0.36.1` and compile with `compact compile +0.36.1 ...` so the compiler always matches the runtime you pinned. Every full example in this skill compiles with 0.36.1. Output built with 0.31.x / ZKIR v2 must be recompiled, and recompiling changes the verifier keys (redeploy, or replace keys through the maintenance authority).\n\n**Primary references:**\n- `compact-book.vercel.app` — structured example-driven reference (your best source)\n- `docs.midnight.network/compact` — official spec and the standard-library exports page\n- `docs.midnight.network/relnotes/compact/toolchain-0.36.0` — language 0.28.0 changes\n\n---\n\n## 1) The Mental Model\n\n**Three non-negotiables before writing anything:**\n\n```\n1. A circuit is a constraint system, not a function.\n   It declares relationships that MUST hold. The proof proves they held.\n\n2. The ledger is public. Everything in `export ledger` is plaintext on-chain.\n   Private data lives in witnesses. It never touches the chain.\n\n3. `disclose()` is a compile-time annotation, not encryption.\n   It tells the compiler \"I am intentionally making this public.\"\n   The compiler prevents accidental disclosure. No runtime cost.\n```\n\n**The two worlds:**\n\n| World | Where | Who sees it | Updated by |\n|---|---|---|---|\n| `export ledger` | Every network node | Everyone | ZK proof |\n| `witness` (private) | User's local storage | Only the owner | Never (stays local) |\n\n---\n\n## 2) Contract Structure\n\nEvery Compact contract has four mandatory pieces + one optional:\n\n```compact\npragma language_version >= 0.28.0;      // 1. Language version\n\nimport CompactStandardLibrary;         // optional, needed for hashing, Merkle, etc.\n\nexport ledger counter: Uint<64>;       // 2. Public state (on-chain, readable by all)\n\nwitness callerSecret(): Bytes<32>;     // 3.",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "testing",
+      "name": "Testing",
+      "description": "Debug Compact contracts and manage toolchain versions. Static vs dynamic errors, version sync, common traps.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Testing",
+        "Compiler",
+        "Versions"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/testing/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/testing/SKILL.md",
+      "documentationExcerpt": "**Scope**\nThis skill covers the two error layers in Compact (static vs dynamic), how to read compiler messages (especially undeclared disclosure traces), the fast development loop with `--skip-zk`, version management across 6 components, and the most common debugging patterns. Official testing docs are \"coming soon\" — this is battle-tested from real development.\n\n**Related:** decode an error with `midnight-common-errors/`, check versions with `midnight-doctor/`, and see what to test before a release in `midnight-testing-checklist/`.\n\n## 1) Two Error Layers\n\nCompact has two error types, not one:\n\n**Static errors** — Caught by the compiler before generating any output. You see these in your terminal while developing. Static errors are your friend — the compiler tells you exactly what's wrong and where.\n\n**Dynamic errors** — Caught at runtime by the generated JavaScript. You see these when a circuit executes. These are harder to debug because they happen inside generated code you didn't write.\n\n### Static Errors (Compile Time)\n\n| Error type | What it is | When caught |\n|---|---|---|\n| Syntax | Malformed code | Parser |\n| Type mismatch | Wrong type used | Type checker |\n| Undeclared disclosure | `disclose()` missing | Witness protection |\n| Undefined reference | Unknown identifier | Name resolver |\n| Generic not specialized | Generic entity used at top level | Scope checker |\n| Recursive struct | Struct refers to itself | Declaration checker |\n| Recursive circuit | Circuit calls itself | Declaration checker |\n| `return` in `for` | `return` inside loop | Statement checker |\n| Sealed ledger write | Write to sealed field in circuit | Declaration checker |\n\nIf the compiler produces no output, there's at least one static error. Check the messages.\n\n### Dynamic Errors (Runtime)\n\n| Error type | What it is | Example |\n|---|---|---|\n| Type mismatch | Wrong argument type/number | Calling with wrong args |\n| Overflow | Cast value too large for target | `1000 as Uint<8>` |\n| Underflow | Counter decremented below zero | `counter -= 1` when at 0 |\n| Uninitialized nested value | Nested ledger state not initialized | `map.lookup(k).lookup(k2)` before insert |\n| Merkle tree full | Insert into full tree | `tree.insert()` when `isFull()` |\n\nDynamic errors are harder to debug. Read the error message for the line number in your source file.\n\n## 2) Reading Compiler Error Messages\n\n##",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-common-errors",
+      "name": "Common Errors",
+      "description": "Look up a Midnight error message or code (compiler, runtime, Midnight.js, wallet, indexer, node `Custom error: N`) and get the cause, the fix, and the skill that explains it.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Errors",
+        "Debugging",
+        "Troubleshooting"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-common-errors/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-common-errors/SKILL.md",
+      "documentationExcerpt": "# Midnight Common Errors\n\nError string or code in, cause plus fix out. Every row comes from a skill in this repo and links to it, so follow the link when the one-line fix is not enough.\n\n**Machine-readable source:** [`errors.json`](errors.json) (the same data powers the `lookup_error` tool in `midskills-mcp`).\n\n## Workflow\n\n1. Take the **most specific** part of the error: a numeric code, an error class name (`EraMismatchError`), or the stable text before any value (`Version mismatch: compiled code expects`).\n2. Search the tables below for it (or `grep -i \"<text>\" errors.json`).\n3. Apply the fix, then open the linked skill if the fix touches code you have not seen.\n4. Version-shaped errors (`mismatch`, `ETARGET`, `decode`, `ProtocolVersion…`) almost always mean the project left the tested set. Run `midnight-doctor` before changing code.\n5. **No match?** Do not guess a cause. Say the error is not in the table and report the raw message plus the versions from `midnight-doctor`. For a node `Custom error: N`, look the number up in the official Midnight docs / ledger source for **your** ledger version: the numbers are not stable across ledger versions.\n\n## Lookup tables\n\n<!-- SKILLS_REGISTRY:ERRORS -->\n### Node rejections (`1010: Invalid Transaction: Custom error: N`)\n\n| Error | Cause | Fix | Skill |\n|---|---|---|---|\n| **170** `InvalidDustSpendProof` | The wallet paying the fee had not synced every DUST event before building the fee offer | Wait for the paying wallet to sync, add the DUST fee offer again, then submit | [`dust-gas-sponsorship`](../dust-gas-sponsorship/SKILL.md) |\n| **173** `InsufficientDustForRegistrationFee` | DUST registration attempted before enough DUST was generated | Wait for generation before registering (`waitForGeneratedDust` in the Wallet SDK) | [`dust-gas-sponsorship`](../dust-gas-sponsorship/SKILL.md) |\n| **196** `DustDoubleSpend` | A stale wallet view reused DUST that was already spent | Resync the wallet and rebuild the transaction; do not run suites that share one wallet in parallel | [`dust-gas-sponsorship`](../dust-gas-sponsorship/SKILL.md) |\n| `could not balance dust` | The paying wallet's DUST does not cover fee plus overhead | Confirm the wait-for-DUST step succeeded; DUST accrues over time, it does not appear at once | [`dust-gas-sponsorship`](../dust-gas-sponsorship/SKILL.md) |\n| `INSUFFICIENT_DUST` | Wallet not funded or not",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-version-matrix",
+      "name": "Version Compatibility Matrix",
+      "description": "The pinned, tested Midnight version set (toolchain, language, runtime, ledger, Midnight.js, Wallet SDK, images) with exact install commands. Generated from references/versions.json.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Versions",
+        "Compatibility",
+        "Setup"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-version-matrix/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-version-matrix/SKILL.md",
+      "documentationExcerpt": "<!-- GENERATED by scripts/generated-skills.mjs from references/versions.json. Do not edit: change versions.json and run `npm run sync:registry`. -->\n\n# Midnight Version Matrix (Ledger 9)\n\nMidnight packages only work as a **tested set**. Install the whole set below together, with exact versions. Never `@latest`.\n\n> Ledger 9.1 set (support matrix patch of 17 Nov 2026). Verified against npm on 21 Nov 2026. Cross-check docs.midnight.network/relnotes/support-matrix before pinning.\n\n## Workflow\n\n1. **Get the live set first.** `GET https://midskills.sevryn.xyz/api/versions` returns this same data as JSON (shape of [`versions.json`](versions.json)). If it answers and differs from this page, the live set wins: this page is the copy from the last skills release.\n2. Pick packages from the tables: browser dApps need **Browser / shared**; Node scripts, CLIs, and tests add **Node only**.\n3. Install with `--save-exact` using the commands below; set the toolchain with `compact update`.\n4. Run `midnight-doctor` to confirm the project matches.\n5. If this set and the [support matrix](https://docs.midnight.network/relnotes/support-matrix) disagree, the support matrix wins. Report the drift.\n\n## Toolchain and images\n\n| Component | Pinned |\n|---|---|\n| Compact devtools (`compact --version`) | `0.5.1` |\n| Compact toolchain (`compact compile --version`) | `0.36.1` |\n| Language version (`pragma language_version`) | `0.28.0` |\n| Proof server image | `midnightntwrk/proof-server:9.0.2` |\n| Indexer image | `midnightntwrk/indexer-standalone:4.4.101` |\n| Node image | `midnightntwrk/midnight-node:2.1.101` |\n\n```bash\ncompact update 0.36.1\ndocker run -p 6300:6300 midnightntwrk/proof-server:9.0.2 midnight-proof-server -v\n```\n\n```compact\npragma language_version >= 0.28.0;\n```\n\n## Package scopes\n\nMidnight.js, Wallet SDK, ledger-v9, DApp Connector and testkit publish under @midnightntwrk. compact-runtime, compact-js and platform-js are still published only under @midnight-ntwrk (compiler output imports @midnight-ntwrk/compact-runtime). midnight-js-network-id has no 5.x release: setNetworkId was removed, pass networkId in config instead.\n\n## Browser / shared packages\n\n| Package | Version | Scope |\n|---|---|---|\n| `@midnight-ntwrk/compact-runtime` | `0.21.0` | `@midnight-ntwrk` |\n| `@midnight-ntwrk/compact-js` | `3.0.2` | `@midnight-ntwrk` |\n| `@midnightntwrk/ledger-v9` | `1.0.2` | `@midnightntwrk",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-doctor",
+      "name": "Doctor",
+      "description": "Health-check a Midnight project and machine against the pinned version set: Compact toolchain, Docker images, proof server, package pins, duplicate runtimes, and pragmas.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Doctor",
+        "Setup",
+        "Versions",
+        "Debugging"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-doctor/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-doctor/SKILL.md",
+      "documentationExcerpt": "# Midnight Doctor\n\nOne command that compares Node, the Compact devtools and toolchain, Docker images, the proof server, every `package.json` Midnight dependency, duplicate runtimes, and `pragma language_version` against the pins in `midnight-version-matrix`.\n\n**What this skill produces:** a FAIL / WARN / OK report with one fix per finding. It never installs or edits anything.\n\n## Workflow\n\n1. Run the doctor from the project root (or pass the path):\n\n   ```bash\n   node <this-skill>/scripts/doctor.mjs            # current directory\n   node <this-skill>/scripts/doctor.mjs ./my-dapp  # another project\n   node <this-skill>/scripts/doctor.mjs --json     # for parsing\n   ```\n\n   `<this-skill>` is where this skill is installed, e.g. `.agents/skills/midnight-doctor` or `.claude/skills/midnight-doctor`. Node 18+ is enough to run it; it has no dependencies.\n\n2. Read the `INFO [pins]` line first: it says which pin set was used.\n   - Live: `https://midskills.sevryn.xyz/api/versions` (the current pins).\n   - Bundled: `pins.json` next to this file, a copy of `references/versions.json` made at release time. Use `--offline` to force it, or `--pins <file-or-url>` to use another set.\n3. Fix every **FAIL** before touching application code. Most \"my code is wrong\" reports are a FAIL here: a toolchain/runtime mismatch, a removed package, two scopes of Midnight.js, or two copies of `compact-runtime`.\n4. Treat **WARN** as a decision for the user: ranges (`^`/`~`) instead of exact pins, packages without a tested pin, an older pragma, no proof server running.\n5. Re-run until it reports `0 fail`. Then, if the original error persists, look it up in `midnight-common-errors`.\n\n## What it checks\n\n| Area | Check | Fails when |\n|------|-------|-----------|\n| `node` | Node.js version | older than 18 (warns below 22) |\n| `compact` | `compact --version`, `compact compile --version` | toolchain differs from the pin, or `compact` is missing |\n| `docker` | daemon, running proof-server / indexer / node images | a running Midnight image has a different tag than the pin |\n| `proof-server` | something listening on `localhost:6300` | never fails, warns |\n| `project` | each `package.json` (3 levels deep) | a removed package, a version off the pin, installed version off the pin, mixed `@midnight-ntwrk` / `@midnightntwrk` Midnight.js, several `compact-runtime` versions |\n| `contracts` | `pragma language_",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-security-checklist",
+      "name": "Security Checklist",
+      "description": "Pre-ship pass/fail security and privacy gate for a Midnight dApp: disclosure, cryptography, authorization, transaction semantics, keys, and deploy.",
+      "author": "Kali-Decoder",
+      "category": "domain",
+      "tags": [
+        "Security",
+        "Privacy",
+        "Audit",
+        "Checklist"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-security-checklist/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-security-checklist/SKILL.md",
+      "documentationExcerpt": "# Midnight Security Checklist\n\nA gate, not a tutorial: go through every box, mark it pass / fail / n.a., and report the failures. The *why* and the fixes live in `midnight-security/` (section numbers below).\n\n**What this skill produces:** a filled checklist with a verdict (`ship` / `fix first`) and one line per failed item.\n\n## Workflow\n\n1. List every `.compact` file, every witness implementation (`witnesses.ts`), and every place the frontend handles secrets.\n2. Walk sections A–F in order. Answer each item for **each** contract; quote the line when something fails.\n3. Any fail in A, B, or C blocks a mainnet deploy. Fails in D–F are reported with a severity.\n4. Run `midnight-testing-checklist` too: every security property you rely on needs a negative test that proves it.\n5. Report: the verdict, then the failures with file:line and the matching `midnight-security` section.\n\n## A. What is public (midnight-security §1–§4)\n\n- [ ] Every `export ledger` field is meant to be public; per-user data that only its owner needs stays in private state.\n- [ ] No sensitive value is a circuit **argument** (all arguments are in the public transcript); secrets come from witnesses.\n- [ ] Every `disclose()` is intentional: you can say in one sentence why that value may become public.\n- [ ] `Map` keys are not sensitive (keys are public on insert and lookup).\n- [ ] Anonymous membership uses `MerkleTree` / `HistoricMerkleTree`, not `Set.member` (which reveals the element).\n- [ ] Every `emit(...)` sends only disclosed values: events are public, indexed, and permanent (§5b).\n- [ ] Calling the circuit at all does not leak intent you meant to hide (e.g. a `submitVote` call reveals that someone voted).\n\n## B. Cryptography (midnight-security §2, §4, §9)\n\n- [ ] No `persistentHash` over a small value space (bool, vote, role, small amount): use `persistentCommit` with a fresh nonce.\n- [ ] No nonce is reused across commitments.\n- [ ] Every hash / commitment has a unique domain separator; a commitment and its nullifier use different ones.\n- [ ] Ledger-stored hashes use `persistent*`, never `transient*`.\n- [ ] Signatures (`secp256k1EcdsaVerify`) verify a hash you computed in-circuit with domain separation, the result is `assert`ed, and no signature or signature hash is used as a nullifier or replay key (§5b).\n\n## C. Authorization and witnesses (midnight-security §2, §5, §7)\n\n- [ ] Every witness",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-testing-checklist",
+      "name": "Testing Checklist",
+      "description": "What tested means for a Midnight dApp: contract logic, negative and privacy tests, local-devnet end-to-end tests, frontend and ZK-artifact checks, and CI.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Testing",
+        "Checklist",
+        "CI"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-testing-checklist/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-testing-checklist/SKILL.md",
+      "documentationExcerpt": "# Midnight Testing Checklist\n\nWhat \"tested\" means for a Midnight dApp, as boxes to tick. For how to write each kind of test, follow the linked skills.\n\n**What this skill produces:** a filled checklist, the missing tests named one per line, and the commands that run the suite.\n\n## Workflow\n\n1. Run `midnight-doctor` first. A version FAIL makes every test result meaningless.\n2. Find the existing suites (`vitest.config.*`, `**/*.test.ts`, CI workflows) and run them once to get a baseline.\n3. Walk sections A–E. For each missing item, name the test to add (file + what it asserts).\n4. Write or extend tests starting with section B: negative tests catch the bugs that matter on a privacy chain.\n5. Report what passes, what is missing, and the exact commands.\n\n## A. Contract logic (fast loop, no proofs) — see `testing/` §3\n\n- [ ] The contract compiles with the pinned toolchain; during iteration use `compact compile --skip-zk` to skip proving-key generation.\n- [ ] Every exported circuit has at least one happy-path test that checks the resulting ledger state, not only that the call returned.\n- [ ] Constructor arguments and initial ledger state are asserted.\n- [ ] Boundary values are tested for every `Uint<N>` (0, max, max+1 at the TypeScript boundary) and every `Counter` near zero.\n- [ ] State-machine contracts are tested in every state, including calls in the wrong state.\n\n## B. Negative and privacy tests — see `midnight-security-checklist`\n\n- [ ] Every `assert` has a test that makes it fail and checks the message.\n- [ ] Every privileged circuit is called by a non-authorized identity and rejected.\n- [ ] Every one-shot action is replayed and rejected (nullifier / round).\n- [ ] Every witness is replaced with a dishonest implementation (wrong secret, out-of-range value) and the circuit rejects it.\n- [ ] For each value meant to stay private: read the public ledger (and emitted events) after the call and assert the value does not appear.\n- [ ] Two actions by the same user cannot be linked from public state when unlinkability is a requirement.\n\n## C. End-to-end on a local devnet — see `hello-world/`, `example-counter/`\n\n- [ ] A local devnet (node, indexer, proof server at the pinned images) starts from a committed compose file and is healthy before tests run.\n- [ ] Tests deploy the contract, call each circuit through Midnight.js with real proofs, and read the result back from ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "compact-language-engineering",
+      "name": "Compact Language Engineering",
+      "description": "Build Compact language tooling (tree-sitter, Grammar-Kit/JFlex, TextMate, formatters, LSPs) that accepts exactly what the compiler accepts: lexer and grammar from compiler source, precedence and ambiguity hazards, and compiler-oracle differential tests.",
+      "author": "Kali-Decoder",
+      "category": "foundation",
+      "tags": [
+        "Compact",
+        "Grammar",
+        "Parser",
+        "Tree-sitter",
+        "Grammar-Kit",
+        "LSP"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/compact-language-engineering/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/compact-language-engineering/SKILL.md",
+      "documentationExcerpt": "# Compact Language Engineering\n\nBuild Compact language tooling that accepts exactly what the compiler accepts, and prove it with differential tests.\n\n> **Pinned to (Nov 2026):** Compact toolchain **0.36.1**, language version **0.28.0**. Grammar source: `LFDT-Minokawa/compact` at tag **`compactc-v0.36.1`**. At that tag the grammar, keywords, lexer and parser are identical to `main` (Nov 24 2026); only the version label in the generated doc differs. Re-check this whenever the toolchain moves.\n\n**What this skill produces:** grammar files (tree-sitter `grammar.js`, Grammar-Kit `.bnf`, JFlex `.flex`, TextMate JSON), test corpora, and a differential test harness that uses the compiler as the oracle.\n\n**Primary references (read these, not memory):**\n- `compiler/parser.ss`: the real grammar (the `define-grammar Compact` form). The published grammar doc is **generated from it**.\n- `compiler/lexer.ss`: the real token rules.\n- `doc/compact-grammar.mdx` and `doc/compact-keywords.mdx`: generated, readable views of the two files above. Both say \"DO NOT EDIT\".\n- `editor-support/vsc/compact/syntaxes/compact.tmLanguage.json`: the official VS Code TextMate grammar.\n- `github.com/midnightntwrk/compact-tree-sitter`: the official tree-sitter grammar. It **lags the compiler** (section 5).\n- `github.com/nite-framework/nite-compact-language-vsc-extension`: the Nite LSP. Its diagnostics come from the compiler.\n- JetBrains Grammar-Kit `HOWTO.md`, for IntelliJ plugins.\n\n**Key rules an agent must not get wrong:**\n- The compiler is the only authority. When a doc, a tree-sitter grammar, a blog post and the compiler disagree, the compiler wins.\n- Compact has **no** `/`, `%`, unary `-`, bitwise operators, `++`/`--`, `while`, `let` or `class`. Never add them \"for completeness\".\n- Relational operators (`<`, `<=`, `>=`, `>`) are **non-associative**. `==` and `!=` are left-associative.\n- `as` binds **looser** than `+`/`-`/`*`: `a + b as T` is `(a + b) as T`.\n- `<` after an identifier can open a **generic argument list**, so `a < b < c` is a parse error, not a chained comparison.\n- Block comments `/* */` exist and **do not nest**.\n\n---\n\n## Workflow\n\n1. **Get the source of truth.** Clone the compiler at the tag that matches the user's toolchain (section 1). Do not work from a cached copy of the docs page.\n2. **Write down the lexical layer first** (section 2): tokens, comments, literals, keywords",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "multinetwork",
+      "name": "Multinetwork",
+      "description": "Build a single dApp that deploys across all networks (localnet, preview, preprod, mainnet) from one codebase.",
+      "author": null,
+      "category": "sdk",
+      "tags": [
+        "Multinetwork",
+        "Deploy",
+        "DUST"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/multinetwork/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/multinetwork/SKILL.md",
+      "documentationExcerpt": "# Multi-Network Midnight Skill\n\nThis skill covers building a Midnight DApp that works across all four network targets from a single codebase. Networks differ in three ways: **endpoints** (and whether they need a Blockfrost token), **funding** (genesis wallet vs faucet vs real NIGHT), and **where proving runs**. Everything else, including the code, is identical.\n\n> **Ledger 9 (Nov 2026).** All four networks run Ledger 9 and need Midnight.js **5.0.x**, Wallet SDK **2.0.1**, `@midnightntwrk/ledger-v9` **1.0.2**, Compact **0.36.1**, proof server **9.0.2**, indexer **4.4.101**. There is no `setNetworkId` any more: the network id lives in each configuration object. Network ids and endpoint paths did not change in the upgrade, but preprod/mainnet indexer + RPC moved to **Blockfrost** in Oct/Nov 2026.\n\n**Primary references:**\n- `github.com/midnightntwrk/midnight-local-dev` — official local Docker stack + funding CLI\n- `github.com/midnightntwrk/example-counter` — official reference DApp\n- `docs.midnight.network/guides/networks-and-environments` — endpoints, Blockfrost, faucets\n- `references/midnight-session.md` (this repo) — the verified headless and browser wiring\n\n---\n\n## 1) The Four Networks at a Glance\n\n| Network | `networkId` | Use for | Endpoints | Funding / DUST |\n|---|---|---|---|---|\n| `undeployed` | `'undeployed'` | Local dev, CI | `localhost` (no token) | Genesis wallet pre-funded; register NIGHT for DUST |\n| `preview` | `'preview'` | Active development | Midnight-hosted (no token) | Faucet tNIGHT → register for DUST |\n| `preprod` | `'preprod'` | Pre-release / integration | **Blockfrost** (`project_id` token) | Faucet tNIGHT → register for DUST |\n| `mainnet` | `'mainnet'` | Production | **Blockfrost** (`project_id` token) | Real NIGHT → register for DUST (cNIGHT registrations carried over) |\n\n**Proving:** the official model is a **local** proof server (`http://localhost:6300`, image `midnightntwrk/proof-server:9.0.2`) on every network. Blockfrost does not provide one. Alternatives: the Wallet SDK's in-process prover (`provers: { v9: { kind: 'wasm' } }`), or in the browser, the user's wallet proving through the DApp Connector. 1AM's hosted ProofStation (`https://api-preview.1am.xyz`, `https://api.1am.xyz`; `/health` responded on 21 Nov 2026) is a third-party option. 1AM has advertised sponsoring fees on preview/mainnet, but confirm the current policy with 1",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-js",
+      "name": "Midnight.js",
+      "description": "TypeScript SDK — provider wiring, wallet SDK, contract deployment, DUST flow, testkit.",
+      "author": null,
+      "category": "sdk",
+      "tags": [
+        "SDK",
+        "Wallet",
+        "Deploy"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-js/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-js/SKILL.md",
+      "documentationExcerpt": "# Midnight.js Skill\n\nMidnight.js is the TypeScript SDK for building DApps on Midnight Network — analogous to Web3.js for Ethereum.\n\n> **Ledger 9 (Nov 2026).** This skill targets Midnight.js **5.0.x**, Wallet SDK **2.0.1** and `@midnightntwrk/ledger-v9` **1.0.2**. Mainnet moved to Ledger 9 on 6 Nov 2026 and no longer decodes Ledger 8 transactions; Midnight.js 4.x and Wallet SDK 1.x cannot transact there. The code below was type-checked against those packages on 21 Nov 2026, and the headless wallet was synced against public Preview.\n\n**Primary references:**\n- `docs.midnight.network/tutorials/counter/counter-cli` — official full implementation\n- `github.com/midnightntwrk/example-counter` — reference repo (Node.js / headless wallet)\n- `github.com/webisoftSoftware/1AM-starter-template` — browser wallet variant\n- `node_modules/@midnightntwrk/*/README.md` — the package READMEs are current with each 5.x release\n- `references/midnight-session.md` (this repo) — the verified browser + headless wiring\n\n---\n\n## 1) Package Map\n\nMidnight.js, the Wallet SDK, ledger-v9 and the DApp Connector publish under **`@midnightntwrk`**. `compact-runtime` and `compact-js` are still published only under **`@midnight-ntwrk`**, because the compiler's generated code imports `@midnight-ntwrk/compact-runtime`.\n\n| Package | Purpose |\n|---|---|\n| `@midnightntwrk/midnight-js-contracts` | `deployContract`, `findDeployedContract`, `submitCallTx` |\n| `@midnightntwrk/midnight-js-types` | `MidnightProviders`, `MidnightConfig`, `createLedger9WalletProvider`, `createLedger9MidnightProvider`, `createProofProviderFromProvingProviders` |\n| `@midnightntwrk/midnight-js-utils` | `networks.preview()` / `.preprod(token)` / `.mainnet(token)`, hex helpers |\n| `@midnightntwrk/midnight-js-indexer-public-data-provider` | `indexerPublicDataProvider({ queryURL, subscriptionURL })` |\n| `@midnightntwrk/midnight-js-fetch-zk-config-provider` | `FetchZkConfigProvider` (browser / CDN) |\n| `@midnightntwrk/midnight-js-node-zk-config-provider` | `NodeZkConfigProvider` (Node.js / filesystem) |\n| `@midnightntwrk/midnight-js-http-client-proof-provider` | `httpClientProofProvider({ url, zkConfigProvider })` |\n| `@midnightntwrk/midnight-js-level-private-state-provider` | `levelPrivateStateProvider` (LevelDB in Node, IndexedDB in browsers) |\n| `@midnightntwrk/midnight-js-dapp-connector-proof-provider` | `dappConnectorNetwork`, `da",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "dust-gas-sponsorship",
+      "name": "DUST Gas Sponsorship",
+      "description": "Sponsor Midnight transaction fees so zero-DUST users can transact: user proves and binds, sponsor adds DUST and submits; sponsor service policy, economics, monitoring, NIGHTGATE and Capacity Exchange.",
+      "author": "Kali-Decoder",
+      "category": "sdk",
+      "tags": [
+        "DUST",
+        "Sponsorship",
+        "Gasless",
+        "Fees",
+        "Wallet SDK"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/dust-gas-sponsorship/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/dust-gas-sponsorship/SKILL.md",
+      "documentationExcerpt": "## Midnight DUST Gas Sponsorship\n\nEvery transaction on Midnight pays its fee in DUST, and DUST only comes\nfrom NIGHT that was registered for DUST generation, held over time. A\nbrand-new wallet has zero DUST and cannot submit a single transaction,\nincluding one that moves no funds. DUST sponsorship removes that wall:\nthe user authorizes the action, a sponsor wallet pays the DUST fee, and\nthe two roles never mix. The result is a gasless experience for the\nuser and a fee the sponsor controls.\n\n**What this skill produces:**\n\n- A sponsored call: the user proves and binds a transaction with zero\n  DUST, the sponsor attaches the fee and submits it\n- A sponsor service with an acceptance policy: auth, rate limits, a\n  per-request cap, and a check that the transaction targets your\n  contract\n- A sized sponsor wallet: enough registered NIGHT, enough DUST UTXOs\n  for the throughput you need, and monitoring that warns before it\n  runs dry\n- A decision between running your own sponsor, using hosted\n  sponsorship (NIGHTGATE), or letting users pay in another token\n  (Capacity Exchange)\n\n**Safety note (do not hide from the user):**\n\n- Build-purpose only. Learn sponsorship on **Preprod or Preview**\n  with test NIGHT (tNIGHT) from the faucet before touching Mainnet.\n  A production skill would need an audit first.\n- The sponsor wallet holds real NIGHT and pays real fees. Keep its\n  seed in an environment variable on the server, never in code, chat,\n  logs, or screenshots.\n- Never authenticate a caller by who paid the fee. See section 2.\n\n**Ledger 9 note:** this skill is written for Ledger 9: Wallet SDK\n2.0.1, Midnight.js 5.0.1 in the reference example (the live\n`references/versions.json` pin is 5.0.2; check it before pinning),\nindexer 4.4.101, Compact toolchain 0.36.1. The reference example\npredates nothing: the official docs guide was published 24 Nov 2026.\nOlder sponsorship write-ups (May 2026, Wallet SDK 1.x) teach the same\ntwo-phase mechanism but pre-Ledger 9 call shapes; do not mix their\ncode with this skill's.\n\n**Verified sources (checked 24 Nov 2026):**\n\n- Sponsor transaction fees with DUST (official docs guide, published\n  2026-11-24): https://docs.midnight.network/guides/dust-sponsorship\n- Reference implementation, `examples/private-party` in\n  midnight-examples (read 24 Nov 2026): `src/sponsor.ts`,\n  `src/wallet.ts`, `docs/SPONSORSHIP.md`,\n  `scripts/sponsor-service.t",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-indexer",
+      "name": "Indexer",
+      "description": "Query and subscribe to Midnight blockchain data via Indexer GraphQL API v4.",
+      "author": null,
+      "category": "sdk",
+      "tags": [
+        "Indexer",
+        "GraphQL",
+        "Events"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/indexer/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/indexer/SKILL.md",
+      "documentationExcerpt": "# Midnight Indexer Skill\n\nThe Midnight Indexer exposes a GraphQL API that indexes everything the chain produces: blocks, transactions, contract actions, and UTXO events. It is the only way to read public on-chain state from a DApp frontend.\n\n**Primary references:**\n- `docs.midnight.network/api-reference/midnight-indexer` — official v4 API reference\n- `github.com/midnightntwrk/midnight-indexer` (tag `v4.4.101`) — `indexer-api/graphql/schema-v4.graphql`\n- Live schema: introspect your indexer (`{ __schema { ... } }`). Every query below was validated against the Preview indexer (4.4.101, protocol version `2001100`) on 21 Nov 2026\n- `midnight.ts` in `webisoftSoftware/1AM-starter-template` — real-world patched implementation\n- `references/volatile.md` — resolve current `@midnight-ntwrk/*` and schema versions live\n\n---\n\n## 1) Endpoints\n\n| Network | HTTP | WebSocket |\n|---|---|---|\n| `undeployed` (local) | `http://localhost:8088/api/v4/graphql` | `ws://localhost:8088/api/v4/graphql/ws` |\n| `preview` | `https://indexer.preview.midnight.network/api/v4/graphql` | `wss://indexer.preview.midnight.network/api/v4/graphql/ws` |\n| `preprod` | `https://midnight-preprod.blockfrost.io/api/v0?project_id=<token>` | `wss://midnight-preprod.blockfrost.io/api/v0/ws?project_id=<token>` |\n| `mainnet` | `https://midnight-mainnet.blockfrost.io/api/v0?project_id=<token>` | `wss://midnight-mainnet.blockfrost.io/api/v0/ws?project_id=<token>` |\n\n- **Local and preview both use `/api/v4/graphql`.** Older guides said the local indexer was v3; indexer 4.4.101 serves v4.\n- **Preprod and mainnet are served by Blockfrost** since `indexer.preprod.midnight.network` / `indexer.mainnet.midnight.network` were retired on 9 Oct 2026 (they now answer HTTP 410 `ENDPOINT_DECOMMISSIONED`). Tokens are per network (`nightpreprod…` / `nightmainnet…`); a missing or wrong token gives HTTP 403. Pass the token as `?project_id=` in the URL (browser WebSockets cannot set headers), and keep it out of browser bundles.\n- **Version:** Ledger 9 networks need indexer **4.4.101** (`midnightntwrk/indexer-standalone:4.4.101` locally). Older indexers are incompatible.\n- `networks.preview()` / `networks.preprod(token)` / `networks.mainnet(token)` from `@midnightntwrk/midnight-js-utils` build these URLs.\n\n---\n\n## 2) Latest State and Offsets (the old `offset: null` bug is gone)\n\nEarlier guides wrapped `indexerPublicDataProvider` ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "ankr-midnight",
+      "name": "Ankr Midnight RPC",
+      "description": "Use Ankr as Midnight testnet/mainnet RPC — API key endpoints, JSON-RPC client, and midnight_* operations (not Ankr.js Advanced API).",
+      "author": "Kali-Decoder",
+      "category": "sdk",
+      "tags": [
+        "Ankr",
+        "RPC",
+        "JSON-RPC",
+        "Provider"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/ankr-midnight/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/ankr-midnight/SKILL.md",
+      "documentationExcerpt": "# Ankr + Midnight Network RPC\n\nUse **Ankr Chain RPC** as your Midnight node endpoint for **testnet** and **mainnet**.\n\n**What this skill produces:** working Ankr HTTPS/WSS URLs with API key, a small JSON-RPC client, midnight-js network config wired to Ankr, and call patterns for Midnight operations.\n\n**Primary references:**\n- [Ankr Midnight RPC](https://www.ankr.com/rpc/midnight/)\n- [Ankr Midnight API docs](https://www.ankr.com/docs/rpc-service/chains/chains-api/midnight/)\n- [Ankr API key / Premium basics](https://www.ankr.com/docs/rpc-service/getting-started/basics-premium/)\n- Related skills: `midnight-rpc/`, `midnight-js/`, `multinetwork/`, `indexer/`\n\n---\n\n## Critical: Midnight ≠ Ankr.js Advanced API\n\n`@ankr.com/ankr.js` (`AnkrProvider`) talks to Ankr **Advanced API** (`ankr_getNFTsByOwner`, `getAccountBalance`, …). Those methods are for **EVM chains only** (`eth`, `polygon`, `bsc`, …).\n\n**Midnight is not in the Advanced API chain list.** Do **not** use:\n\n```javascript\n// ❌ Wrong for Midnight — Advanced API / EVM only\nimport { AnkrProvider } from '@ankr.com/ankr.js';\nconst provider = new AnkrProvider('YOUR_ADVANCED_API_ENDPOINT');\nawait provider.getNFTsByOwner({ blockchain: 'eth', walletAddress: '0x…' });\n```\n\nFor Midnight, use Ankr **Node / Chain RPC**: plain JSON-RPC `POST` to:\n\n```text\nhttps://rpc.ankr.com/midnight_testnet/<API_KEY>\nhttps://rpc.ankr.com/midnight_mainnet/<API_KEY>\n```\n\nAuth is the **API key in the URL path** — no `Authorization` header.\n\n---\n\n## Workflow\n\n1. Sign in to Ankr RPC and create/select a project\n2. Enable Midnight and copy HTTPS (and optionally WSS) endpoints\n3. Store the full URL (with key) in env — never commit the key\n4. Point midnight-js `node` / `rpc` at the Ankr URL\n5. Call Midnight JSON-RPC methods (`midnight_*`, `system_*`, `chain_*`, …)\n6. Keep Indexer GraphQL separate (Ankr RPC ≠ Midnight Indexer)\n\n---\n\n## 1) Get your Ankr API key and Midnight endpoints\n\n### Sign in\n\n1. Open [https://www.ankr.com/rpc/](https://www.ankr.com/rpc/)\n2. **Sign in** (Google, Ethereum wallet, GitHub, X, etc.)\n3. Create or open a **Project** (Projects pane)\n\nPremium / paid plans unlock higher rate limits and private endpoints. Free/demo access may be rate-limited — prefer a project key for apps.\n\n### Copy Midnight endpoints\n\n1. In the project, open **Chains**\n2. Select **Midnight**\n3. Choose network:\n   - **Testnet** → `midnight_testnet`\n   ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-security",
+      "name": "Security",
+      "description": "Privacy audit checklist, data leak patterns, defensive Compact patterns.",
+      "author": null,
+      "category": "domain",
+      "tags": [
+        "Security",
+        "Audit",
+        "Privacy"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/security/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/security/SKILL.md",
+      "documentationExcerpt": "# Midnight Security Skill\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nMidnight's privacy model is opt-in privacy on top of a public chain. The ZK proof proves correctness of execution — it does not hide the *existence* of a transaction, its *structure*, or anything in `export ledger`. Security on Midnight means being precise about what leaks and designing contracts so that leaks are intentional.\n\n**Shipping?** Run the pass/fail gate in `midnight-security-checklist/` first; this skill explains each item.\n\n**Primary references:**\n- `docs.midnight.network/concepts/how-midnight-works/keeping-data-private`\n- `docs.midnight.network/concepts/how-midnight-works/semantics`\n- `docs.midnight.network/concepts/how-midnight-works/smart-contracts`\n- Official docs: `docs.midnight.network/compact` (language reference + standard library) and the toolchain release notes. There is still no dedicated security guide, which this skill fills in\n- Targets Compact 0.36.1 / language 0.28.0 (Ledger 9). Every full example below compiles with 0.36.1, and the hash-auth example was also executed (right key passes, wrong key is rejected)\n\n---\n\n## 1) The Fundamental Visibility Rule\n\n**Everything in `export ledger` is public. Everything in `witness` is private. The proof is public. The witness data is not.**\n\nMore precisely, for every ledger operation:\n\n| Operation | What is revealed |\n|---|---|\n| `ledger.insert(v)` | The value `v` |\n| `ledger.lookup(k)` | The key `k` and the returned value |\n| `set.insert(v)` | The value `v` |\n| `set.member(f(x))` | The value `f(x)` — not `x` directly |\n| `map.insert(k, v)` | The key `k` and value `v` |\n| `counter.increment(n)` | The increment amount `n` and new value |\n| `merkleTree.insert(v)` | **Does NOT reveal `v`** — only that the tree grew |\n| `merkleTree.checkRoot(path)` | That someone proved membership — not which entry |\n| Circuit arguments | All of them — they are part of the public transcript |\n| `witness` return values | Nothing on-chain — the ZK proof only proves they existed |\n\nThe public transcript is what the chain records: ledger reads, writes, and the structure of those operations. Witness values exist only in the proof's private inputs — they are never posted.\n\n-",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "android-example-voting",
+      "name": "Android Example Voting",
+      "description": "Build a voting/poll dApp on Midnight Network using the Kuira Android SDK — Compact smart contract with create/cast/close circuits, passkey-derived identity, embedded wallet, Compose UI, reactive ledger reads via observeLedger(), and on-device ZK proving.",
+      "author": null,
+      "category": "full-template",
+      "tags": [
+        "Android",
+        "Voting",
+        "Kuira"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/android-example-voting/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/android-example-voting/SKILL.md",
+      "documentationExcerpt": "# Kuira Voting dApp\n\nThis skill generates a runnable voting dApp for Midnight Network using\nthe [Kuira Android SDK](https://kuiralabs.github.io/kuira-sdk-android/).\nEvery snippet below is taken directly from the working starter-android\ncodebase. If the build fails, read the **Failure Modes** sections —\nthey cover the three most common things that go wrong.\n\n**Primary references:**\n- `https://kuiralabs.github.io/kuira-sdk-android/` — Kuira SDK docs\n- `https://kuiralabs.github.io/kuira-sdk-android/api/` — Dokka API reference\n- `https://github.com/kuiralabs/kuira-starter-android` — official starter\n- `https://central.sonatype.com/namespace/io.github.kuiralabs` — Maven Central\n\n---\n\n## What this builds\n\n| Capability | How |\n|------------|-----|\n| Forge sigil | `PanelBar` — one biometric creates passkey-DID + wallet |\n| Deploy contract | Deploy the Compact contract to Midnight |\n| Create poll | Organizer-only via SHA-256 admin key match |\n| Cast vote | Select one of 4 options, ZK-proved on-device |\n| Close poll | Only the admin key holder can close |\n| Live results | `observeLedger()` streams state changes reactively |\n\n---\n\n## Pinned Versions\n\n> **Ledger 9 status (21 Nov 2026) — NEEDS CHECK against Kuira.** The\n> contract side below is updated to the Ledger 9.1 toolchain: `voting.compact`\n> compiles with Compact 0.36.1 (language 0.28.0) for runtime 0.21.0. The Kuira\n> SDK is not. Its newest release is `0.1.0-alpha05` (Maven Central, July 2026),\n> which predates the Ledger 9 upgrade. Kuira's embedded wallet, on-device prover\n> and localnet are Ledger 8-era until Kuira ships a Ledger 9 build. Mainnet\n> stopped decoding Ledger 8 transactions on 6 Nov 2026, and Preview relaunched as\n> a new Ledger 9 chain on 7 Nov 2026. Until then, this app cannot transact on\n> public networks, and its runtime pin must match whatever runtime the Kuira\n> build embeds (see §9). Check the Kuira release notes before relying on it.\n\nThese are the versions from the working codebase, with the contract\ntoolchain moved to Ledger 9. Deviating on the Gradle side causes\ndependency resolution failures (see §9).\n\n| Layer | Version |\n|---|---|\n| Kuira SDK (`io.github.kuiralabs:dapp-ui`) | `0.1.0-alpha04` |\n| Kuira Contract plugin | `0.1.0-alpha04` |\n| Kuira Localnet plugin | `0.1.0-alpha04` |\n| AGP | `8.13.2` |\n| Kotlin | `2.3.20` |\n| KSP | `2.3.6` |\n| Hilt | `2.58` |\n| Compose BOM | `2026.03.01` ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "example-counter",
+      "name": "Example Counter",
+      "description": "Complete Midnight DApp reference — headless wallet, CLI, counter contract, DUST generation, deploy, interaction.",
+      "author": null,
+      "category": "full-template",
+      "tags": [
+        "Counter",
+        "CLI",
+        "Headless"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-counter/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-counter/SKILL.md",
+      "documentationExcerpt": "# Example Counter DApp Skill\n\nThis skill is the walkthrough for `templates/counter-dapp/`, the runnable `midnightntwrk/example-counter` reference DApp (v2.1.1) **ported to Ledger 9** in this repo (21 Nov 2026). Upstream had not published a Ledger 9 release at the time: its `main` still pins runtime 0.15 / Midnight.js 4 / `setNetworkId`. The template holds every source, config and Docker file; this page explains them. Do not retype the files from here: copy the template, then adapt it (§13).\n\n**Get the template:**\n\n```bash\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/Kali-Decoder/Midnight-Skills.git\ncd Midnight-Skills && git sparse-checkout set templates/counter-dapp\ncp -R templates/counter-dapp ../my-counter && cd ../my-counter\nnpm install\ncd contract && npm run compact && npm run build && cd ..\n```\n\nWithout a checkout, read any file at `https://raw.githubusercontent.com/Kali-Decoder/Midnight-Skills/main/templates/counter-dapp/<path>`.\n\n**Verified:** the contract compiles with `compact compile +0.36.1`, `contract` type-checks and builds, and `counter-cli` type-checks against the installed Ledger 9 packages. The CLI has not been run against a live network.\n\n**Primary references:**\n- `github.com/midnightntwrk/example-counter` — official reference repo\n- `docs.midnight.network/guides/deploy-mn-app` — official deploy guide\n- `docs.midnight.network/guides/interact-with-mn-app` — official interact guide\n- `docs.midnight.network/relnotes/support-matrix` — authoritative version compatibility matrix\n\n**Package versions below are the Ledger 9.1 set (checked against npm and the support matrix on 21 Nov 2026).** Resolve the current tested set from the [support matrix](https://docs.midnight.network/relnotes/support-matrix) before pinning — see `references/volatile.md`. Never install `@latest`.\n\n---\n\n## 1) Project Structure\n\n```\ntemplates/counter-dapp/\n├── package.json                    # npm/yarn workspaces: contract, counter-cli\n├── package-lock.json\n├── compose.yml                     # Docker: full local stack (localhost-only)\n├── contract/\n│   ├── package.json                # @midnight-ntwrk/counter-contract (exports dist/)\n│   ├── tsconfig.json, tsconfig.build.json, vitest.config.ts\n│   └── src/\n│       ├── counter.compact         # the contract\n│       ├── witnesses.ts            # CounterPrivateState + witnesses\n│       ├── index.ts        ",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-http-client-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-node-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-utils",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/testkit-js",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-abstractions",
+            "version": "3.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-dust-wallet",
+            "version": "5.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-facade",
+            "version": "5.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-hd",
+            "version": "4.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-shielded",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-unshielded-wallet",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "axios",
+            "version": "^1.15.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "pino",
+            "version": "^9.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "pino-pretty",
+            "version": "^13.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "rxjs",
+            "version": "^7.8.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "testcontainers",
+            "version": "^11.13.0",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "ws",
+            "version": "^8.14.2",
+            "scope": "runtime",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-compact",
+            "version": "5.0.2",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "@types/ws",
+            "version": "^8.5.9",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "ts-node",
+            "version": "^10.9.2",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "tsx",
+            "version": "^4.19.0",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.7.0",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          },
+          {
+            "name": "vitest",
+            "version": "^3.0.0",
+            "scope": "development",
+            "declaredBy": "templates/counter-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/counter-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/counter-dapp",
+            "packageName": "example-counter",
+            "packageVersion": "2.1.1-ledger9"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "hello-world",
+      "name": "Example Hello World",
+      "description": "Build a complete Midnight Network hello-world DApp from scratch with Compact, vitest, and FluentWalletBuilder.",
+      "author": null,
+      "category": "full-template",
+      "tags": [
+        "Hello world",
+        "Vitest",
+        "Testkit"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-hello-world/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-hello-world/SKILL.md",
+      "documentationExcerpt": "# Example Hello World DApp Skill\n\nThis skill generates a complete, runnable Midnight DApp. It covers every file in the project: the Compact contract, TypeScript utilities, test script, Docker configs, and package setup. All code matches the official `midnightntwrk/example-hello-world` reference implementation.\n\n**Primary references:**\n- `github.com/midnightntwrk/example-hello-world` — official reference repo\n- `docs.midnight.network/getting-started/hello-world` — official hello-world guide\n- `docs.midnight.network/relnotes/support-matrix` — authoritative version compatibility matrix\n\n**Package versions below are a dated snapshot (May 2026).** Resolve the current tested set from the [support matrix](https://docs.midnight.network/relnotes/support-matrix) before pinning — see `references/volatile.md`. Never install `@latest`.\n\n**Key architecture notes:**\n- Uses `@midnightntwrk/testkit-js` 5.0.2 `MidnightWalletProvider` (built on `FluentWalletBuilder`) for an era-aware, Wallet SDK 2.x wallet\n- Uses `@midnightntwrk/midnight-js-contracts` `deployContract` and `submitCallTx`\n- Compact pragma is `>= 0.28.0`; toolchain, runtime and Ledger 9 packages are the set in `references/versions.json`\n- Indexer API paths use `/api/v4/graphql` for local devnet\n- `MidnightWalletProvider` class wraps `WalletFacade` to implement `MidnightProvider` and `WalletProvider` interfaces\n- `syncWallet` function provides detailed progress logging during wallet sync\n- Test uses static seed (`ALICE_SEED`) for reproducible testing\n- `privateStateStoreName` uses `Date.now()` for test isolation\n- `NODE_OPTIONS='--experimental-vm-modules'` required for vitest with ESM\n\n---\n\n## 1) Project Structure\n\n```\nhello-world-local/\n├── contracts/\n│   ├── hello-world.compact          # Compact smart contract (you create this)\n│   ├── index.ts                     # Barrel file for compiled contract exports (create manually)\n│   └── managed/\n│       └── hello-world/             # Compiler output (auto-generated, do not edit)\n│           ├── compiler/\n│           ├── contract/\n│           ├── keys/\n│           └── zkir/\n├── src/\n│   ├── config.ts                    # Network configuration\n│   ├── wallet.ts                    # MidnightWalletProvider + syncWallet\n│   ├── providers.ts                 # HelloWorldProviders builder\n│   └── test/\n│       └── hw.test.ts               # vitest tests (deploy + storeMess",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "example-payment-dapp",
+      "name": "Example Payment Dapp",
+      "description": "Privacy-preserving payment vault: deposit/withdraw tNIGHT via Compact + 1AM wallet.",
+      "author": null,
+      "category": "full-template",
+      "tags": [
+        "Payment vault",
+        "1AM",
+        "tNIGHT"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-payment-dapp/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-payment-dapp/SKILL.md",
+      "documentationExcerpt": "# Midnight Network Payment DApp\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nA privacy-preserving payment vault: users deposit/withdraw tNIGHT through a Compact\nsmart contract through the 1AM wallet (Ledger 9: Midnight.js 5.0.2, DApp Connector 4.1.0, Compact 0.36.1). The contract below compiles with 0.36.1, and the payment module type-checks against its generated types.\n\n## Workflow\n\nWhen helping the user, follow this sequence:\n\n1. **Detect where they are**: Contract authoring → Provider setup → Deploy → Circuit calls → Indexer/state polling → UI\n2. **Check for known gotchas first** (see `references/gotchas.md`) before writing any provider or circuit code\n3. **Copy provider wiring** from `references/midnight-session.md` (canonical `lib/midnight.ts` for all browser dApps)\n4. **Use `deployContract` / `findDeployedContract`** with providers typed to the contract. For a non-blocking UI, use `createUnprovenDeployTx` + `submitTxAsync`, but then you store private state and the signing key yourself (see `1am-wallet/` §8)\n5. **No indexer patch**: the `offset: null` workaround is obsolete on indexer 4.4.101; use `indexerPublicDataProvider(network.indexer)`\n\n---\n\n## Architecture\n\n```\nBrowser (Next.js)\n├── app/payment/PaymentClient.tsx   ← client component (all UI + logic)\n├── lib/midnight.ts                 ← wallet detection, session, providers (see references/midnight-session.md)\n├── lib/payment.ts                  ← deploy, deposit, withdraw\n└── public/zk/payment/             ← ZK proving assets (synced from contract build)\n\n1AM Extension\n├── detectWallet() → window.midnight['1am']\n├── api.connect('preprod')\n├── api.getConfiguration()          → { networkId, indexerUri, ... }\n├── api.getUnshieldedAddress()\n├── api.getShieldedAddresses()\n├── api.balanceUnsealedTransaction(hex)\n└── api.submitTransaction(hex)\n```\n\n**Transaction flow:**\n1. Detect 1AM wallet → connect → create session with all providers\n2. Deploy contract (low-level) → store address + private state\n3. Deposit: call `receiveUnshielded` circuit → poll indexer for state update\n4. Withdraw: call `sendUnshielded` circuit (owner only) → poll indexer\n\n---\n\n## Compact Contract\n\n```compact\npragma language_version >= 0.28.0;\nimport Compac",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "example-locker-dapp",
+      "name": "Example Locker Dapp",
+      "description": "Time-lock vault dApp: lock unshielded NIGHT until a Unix deadline; beneficiary releases via blockTimeGte.",
+      "author": null,
+      "category": "full-template",
+      "tags": [
+        "Time-lock",
+        "Vault",
+        "NIGHT"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-locker-dapp/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-locker-dapp/SKILL.md",
+      "documentationExcerpt": "# Midnight Network Locker DApp\n\nA **locker dApp** holds unshielded NIGHT in a Compact contract until `unlockTime` (Unix seconds, `Uint<64>`). No one — including the deployer — can withdraw early. After the deadline, only the **beneficiary** (proven via witness) can call `release` and send tokens to a recipient address.\n\n**Source of truth:** `templates/locker-dapp/` is the complete, runnable project, and this skill is the walkthrough for it. Do not retype the files from this page: copy the template, then adapt it (§19). Only the contract and witnesses are shown inline.\n\n**Get the template:**\n\n```bash\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/Kali-Decoder/Midnight-Skills.git\ncd Midnight-Skills && git sparse-checkout set templates/locker-dapp\ncp -R templates/locker-dapp ../my-locker && cd ../my-locker\n\nnpm install            # postinstall also installs contract/\nnpm run compact        # compact compile +0.36.1 → contract/src/managed/locker\nnpm run sync:assets    # copies compiler/ keys/ zkir/ to public/zk/locker\nnpm run dev            # http://localhost:3000, needs the 1AM wallet (Ledger 9 build)\n```\n\nWithout a checkout, read any file at `https://raw.githubusercontent.com/Kali-Decoder/Midnight-Skills/main/templates/locker-dapp/<path>`.\n\n**What the template contains** (paths relative to `templates/locker-dapp/`):\n- `contract/`: Compact locker vault, TypeScript witnesses, compile script\n- `app/locker/LockerClient.tsx`: Next.js client UI (connect, deploy, lock, release, status)\n- `lib/midnight.ts`: wallet session and providers (the canonical Ledger 9 session from `references/midnight-session.md`)\n- `lib/locker.ts`: `deployLocker`, `lockTokens`, `releaseTokens`, `fetchLockerState`\n- `scripts/sync-zk-assets.mjs`: copies ZK proving assets into `public/zk/locker/`\n\n**Shared references** (canonical provider + troubleshooting — do not duplicate in prompts):\n- `references/midnight-session.md` — `createConnectedSession`, deploy/call helpers (no indexer patch on Ledger 9)\n- `references/gotchas.md` — Ledger 9 errors (version mismatch, `EraMismatchError`, Blockfrost 410/403), ZK asset paths\n- `references/versions.json` — pinned `@midnight-ntwrk/*` versions\n\n**Primary references:**\n- `example-payment-dapp/` — provider wiring and deploy/call in the same 1AM pattern\n- `1am-wallet/` — 1AM browser extension, dust-free flow\n- `compact/` — `blockTimeGte` / ",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/dapp-connector-api",
+            "version": "4.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-dapp-connector-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-fetch-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-utils",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "next",
+            "version": "^15.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "react",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "react-dom",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@types/react",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "@types/react-dom",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/locker-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.7.0",
+            "scope": "development",
+            "declaredBy": "templates/locker-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/locker-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/locker-dapp",
+            "packageName": "locker-dapp-template",
+            "packageVersion": "0.1.0"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "example-leaderboard-dapp",
+      "name": "Example Leaderboard Dapp",
+      "description": "Privacy-preserving arcade leaderboard: submit scores with anonymous/public/custom names and prove ownership via ZK.",
+      "author": "Kali-Decoder",
+      "category": "full-template",
+      "tags": [
+        "Leaderboard",
+        "ZK proofs",
+        "Arcade"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-leaderboard-dapp/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-leaderboard-dapp/SKILL.md",
+      "documentationExcerpt": "# Midnight Network Leaderboard DApp\n\nA **privacy-preserving leaderboard** where players submit scores on-chain with three display modes and prove they own an entry using `verifyOwnership` — a ZK circuit that checks `ownerCommitment(secretKey)` matches the stored `ownerHash` without revealing the secret.\n\n**Runnable template:** Copy `templates/leaderboard-dapp/` for a complete Next.js project (contract + UI). Run `npm install && npm run compact && npm run sync:assets && npm run dev` after installing the [1AM wallet](https://1am.dev).\n\n**What this skill produces:**\n- `contract/` — Compact leaderboard + TypeScript witnesses + compile scripts\n- `app/leaderboard/` — Next.js client UI (click game, privacy mode picker, leaderboard table)\n- `lib/midnight.ts` — wallet session + patched indexer provider (**copy from** `references/midnight-session.md` or `templates/leaderboard-dapp/lib/midnight.ts`)\n- `lib/leaderboard.ts` — deploy, `submitScore`, `verifyOwnership`, ledger decode\n- `lib/display-name.ts` — decode anonymous hash bytes to generated names (\"Crimson Tiger\")\n- `public/zk/leaderboard/` — ZK proving assets synced from contract build\n\n**Shared references** (canonical provider + troubleshooting — do not duplicate in prompts):\n- `references/midnight-session.md` — `createConnectedSession`, indexer patch, deploy/call helpers\n- `references/gotchas.md` — Ledger 9 errors (version mismatch, `EraMismatchError`, Blockfrost 410/403), ZK asset paths\n- `references/versions.json` — the Ledger 9.1 pin set (`@midnightntwrk/*` + `@midnight-ntwrk/compact-*`)\n\n**Primary references:**\n- `example-locker-dapp/` / `templates/locker-dapp/` — Next.js + 1AM pattern, low-level deploy/call\n- `example-payment-dapp/` — provider wiring, indexer polling\n- `compact/` — `disclose()`, witnesses, `persistentHash`, `Map`, `Counter`, `assert`\n- `security/` — what is public on-chain vs private in witness data\n- `indexer/` — read contract state without wallet connection\n\n**Key architecture notes:**\n- `scores` is a public `Map<Uint<64>, ScoreEntry>` — readable from the indexer by anyone\n- `localSecretKey` witness returns a 32-byte secret from private state; never disclosed on-chain\n- `ownerCommitment(sk)` uses `persistentHash` with domain separator `\"leaderboard:owner:\"`\n- `useCustomName` boolean selects witness-fed name vs hash-based anonymous display name\n- `verifyOwnership` is a proof-only circuit —",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/dapp-connector-api",
+            "version": "4.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-dapp-connector-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-fetch-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-utils",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "next",
+            "version": "^15.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "react",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "react-dom",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@types/react",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "@types/react-dom",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.7.0",
+            "scope": "development",
+            "declaredBy": "templates/leaderboard-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/leaderboard-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/leaderboard-dapp",
+            "packageName": "leaderboard-dapp-template",
+            "packageVersion": "0.1.0"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "example-private-party-dapp",
+      "name": "Example Private Party Dapp",
+      "description": "Private party RSVP dApp: persistentCommit guest list, DApp-specific public keys, unshielded NIGHT privacy boundary, Next.js + 1AM wallet.",
+      "author": "Kali-Decoder",
+      "category": "full-template",
+      "tags": [
+        "Private party",
+        "RSVP",
+        "Privacy boundary",
+        "persistentCommit"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-private-party-dapp/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-private-party-dapp/SKILL.md",
+      "documentationExcerpt": "# Midnight Network Private Party DApp\n\nA **private party contract** lets an organizer collect RSVPs while attendee identities stay private until guests **check in** and pay the entry fee in **unshielded NIGHT**. That payment is the **privacy boundary** — unshielded token flows are always public on Midnight.\n\n**Source of truth:** `templates/private-party-dapp/` is the complete, runnable project, and this skill is the walkthrough for it. Do not retype the files from this page: copy the template, then adapt it (§18). The contract is shown in full because it is the lesson; everything else is described here and read from the template.\n\n**Get the template:**\n\n```bash\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/Kali-Decoder/Midnight-Skills.git\ncd Midnight-Skills && git sparse-checkout set templates/private-party-dapp\ncp -R templates/private-party-dapp ../my-party && cd ../my-party\n\nnpm install            # postinstall also installs contract/\nnpm run compact        # compact compile +0.36.1 → contract/src/managed/private-party\nnpm run sync:assets    # copies compiler/ keys/ zkir/ to public/zk/private-party\nnpm run dev            # http://localhost:3000, needs the 1AM wallet (Ledger 9 build) on preprod\n```\n\nWithout a checkout, read any file at `https://raw.githubusercontent.com/Kali-Decoder/Midnight-Skills/main/templates/private-party-dapp/<path>`.\n\n**Official reference:** `github.com/midnightntwrk/example-private-party` — Compact tutorial + vitest harness (`yarn test:local` on Docker devnet).\n\n**Two ways to use this skill:**\n- **Scaffold mode (default)**: the user wants a working dApp. Copy the template; it is the tested reference implementation. Don't rederive it.\n- **Tutorial mode**: the user explicitly wants to learn Compact by writing it themselves. Walk through `private-party.compact` circuit by circuit (§5) and let them type it, but still take the TypeScript and UI from the template.\n\n**What the template contains** (paths relative to `templates/private-party-dapp/`):\n- `contract/`: `private-party.compact` (no witnesses), barrel, compile script\n- `app/party/PartyClient.tsx`: Next.js client UI (organizer deploy/start/close/claim, attendee RSVP/check-in)\n- `lib/midnight.ts`: wallet session and providers (canonical Ledger 9 session from `references/midnight-session.md`)\n- `lib/party.ts`: `deployParty`, `rsvp`, `startParty`, `checkIn`, `close",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/dapp-connector-api",
+            "version": "4.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-dapp-connector-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-fetch-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-utils",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "next",
+            "version": "^15.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "react",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "react-dom",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@types/react",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "@types/react-dom",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.7.0",
+            "scope": "development",
+            "declaredBy": "templates/private-party-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/private-party-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/private-party-dapp",
+            "packageName": "private-party-dapp-template",
+            "packageVersion": "0.1.0"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "example-private-reserve-auction",
+      "name": "Example Private Reserve Auction",
+      "description": "Private reserve auction dApp: hidden reserve price, public bids, private bidder identities, persistentCommit, Map, Counter, receiveUnshielded/sendUnshielded privacy boundary, Next.js + 1AM wallet.",
+      "author": "tusharpamnani",
+      "category": "full-template",
+      "tags": [
+        "Auction",
+        "Private auction",
+        "Reserve price",
+        "persistentCommit"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-private-reserve-auction/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-private-reserve-auction/SKILL.md",
+      "documentationExcerpt": "# Midnight Network Private Reserve Auction DApp\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nA **private reserve auction contract** lets a seller hide the reserve price on-chain while bidders place public bids with private identities. The winner crosses the **privacy boundary** when claiming the item via unshielded NIGHT payment.\n\n**Source of truth:** `templates/private-reserve-auction-dapp/` is the complete, runnable project, and this skill is the walkthrough for it. Copy the template rather than retyping files from this page, then adapt it (§15). The contract is shown in full because it is the lesson.\n\n**Get the template:**\n\n```bash\ngit clone --depth 1 --filter=blob:none --sparse https://github.com/Kali-Decoder/Midnight-Skills.git\ncd Midnight-Skills && git sparse-checkout set templates/private-reserve-auction-dapp\ncp -R templates/private-reserve-auction-dapp ../my-auction && cd ../my-auction\n\nnpm install\nnpm run compact        # compact compile +0.36.1 → contract/src/managed/private-reserve-auction\nnpm run sync:assets    # copies compiler/ keys/ zkir/ to public/zk/private-reserve-auction\nnpm run dev            # http://localhost:3000/auction, 1AM wallet (Ledger 9 build) on preview\n```\n\nWithout a checkout, read any file at `https://raw.githubusercontent.com/Kali-Decoder/Midnight-Skills/main/templates/private-reserve-auction-dapp/<path>`.\n\n**Verified:** the contract compiles with 0.36.1 (5 circuits), the app type-checks, and `npm run build` produces `/` and `/auction`. Not yet run against a live network.\n\n**What the template contains** (paths relative to `templates/private-reserve-auction-dapp/`):\n- `contract/`: `private-reserve-auction.compact` (no witnesses, Map, Counter), barrel, compile script\n- `app/auction/AuctionClient.tsx`: seller (deploy/close/reveal/claim proceeds) and bidder (bid/claim item) UI, Tailwind classes\n- `lib/midnight.ts`: the canonical Ledger 9 session from `references/midnight-session.md`\n- `lib/auction.ts`: `deployAuction`, `placeBid`, `closeAuction`, `revealPrice`, `claimItem`, `claimProceeds`, `fetchAuctionState`\n- `lib/address.ts`, `lib/secret.ts`: Bech32m → `UserAddress`, and per-contract secrets in `localStorage`\n- `scripts/sync-zk-assets.mjs`: ZK assets",
+      "dependencies": {
+        "tools": [],
+        "packages": [
+          {
+            "name": "@midnight-ntwrk/compact-js",
+            "version": "3.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnight-ntwrk/compact-runtime",
+            "version": "0.21.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/ledger-v9",
+            "version": "1.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-contracts",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-fetch-zk-config-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-indexer-public-data-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/dapp-connector-api",
+            "version": "4.1.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-dapp-connector-proof-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-level-private-state-provider",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-types",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/midnight-js-utils",
+            "version": "5.0.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@midnightntwrk/wallet-sdk-address-format",
+            "version": "4.0.1",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@tailwindcss/postcss",
+            "version": "^4.3.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "next",
+            "version": "^15.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "postcss",
+            "version": "^8.5.16",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "react",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "react-dom",
+            "version": "^19.0.0",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "tailwindcss",
+            "version": "^4.3.2",
+            "scope": "runtime",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@types/node",
+            "version": "^22.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@types/react",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "@types/react-dom",
+            "version": "^19.0.0",
+            "scope": "development",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          },
+          {
+            "name": "typescript",
+            "version": "^5.7.0",
+            "scope": "development",
+            "declaredBy": "templates/private-reserve-auction-dapp/package.json"
+          }
+        ],
+        "skills": [],
+        "templates": [
+          {
+            "path": "templates/private-reserve-auction-dapp",
+            "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/tree/5c86f053cb2c93b6ef230d079c2b839962f62388/templates/private-reserve-auction-dapp",
+            "packageName": "private-reserve-auction-dapp",
+            "packageVersion": "0.1.0"
+          }
+        ],
+        "note": "Packages come from the linked template manifest. They are metadata only and are not installed."
+      }
+    },
+    {
+      "id": "example-zk-loan-application",
+      "name": "Example ZK Loan Application",
+      "description": "Zero-knowledge loan dApp: privately evaluate credit data with Schnorr attestation, record only loan outcomes on-chain.",
+      "author": "Kali-Decoder",
+      "category": "full-template",
+      "tags": [
+        "ZK Loan",
+        "Attestation",
+        "Schnorr",
+        "DeFi"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/example-zk-loan-application/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/example-zk-loan-application/SKILL.md",
+      "documentationExcerpt": "# Midnight Network ZK Loan Application\n\nA **privacy-preserving loan dApp** where applicants prove eligibility inside a ZK circuit without revealing credit score, income, or tenure on-chain. A trusted **attestation provider** signs credit data off-chain; the contract verifies the Schnorr signature in-circuit and writes only the **loan outcome** (status + authorized amount) to the ledger.\n\n**What this skill produces:**\n- `contract/` — `schnorr.compact` + `zkloan-credit-scorer.compact`, witnesses, compile scripts\n- `zkloan-credit-scorer-attestation-api/` — REST server that Schnorr-signs credit profiles\n- `zkloan-credit-scorer-cli/` — deploy, register providers, request/respond to loans (headless wallet)\n- `app/loan/` *(optional)* — Next.js + 1AM wallet UI (copy patterns from `templates/leaderboard-dapp/`)\n- `lib/zkloan.ts` — deploy, `requestLoan`, `respondToLoan`, admin calls, ledger decode\n- `lib/midnight.ts` — wallet session + patched indexer provider (**copy from** `references/midnight-session.md`)\n- `public/zk/zkloan/` — ZK proving assets synced from contract build\n\n**Shared references** (canonical provider + troubleshooting — do not duplicate in prompts):\n- `references/midnight-session.md` — `createConnectedSession`, indexer patch, deploy/call helpers\n- `references/gotchas.md` — Ledger 9 errors (version mismatch, `EraMismatchError`, Blockfrost 410/403), ZK asset paths\n- `references/versions.json` — the Ledger 9.1 pin set\n\n**Primary references:**\n- `example-leaderboard-dapp/` / `templates/leaderboard-dapp/` — Next.js + 1AM, low-level deploy/call, indexer reads\n- `example-locker-dapp/` — witness private state, `createUnprovenDeployTx` + `submitTxAsync`\n- `example-counter/` — headless CLI wallet, monorepo workspaces, vitest contract tests\n- `compact/` — `disclose()`, witnesses, `persistentHash`, `Map`, `Set`, `new type`, pure circuits\n- `security/` — never trust `ownPublicKey()` for caller identity; witness-derived keys\n- `indexer/` — read public loan ledger without wallet\n\n**Key architecture notes:**\n- Credit score, income, tenure, and attestation signature stay **private** (witness only)\n- Only loan status + authorized amount + derived user pubkey bytes appear on-chain\n- **Never use `ownPublicKey()`** for auth — it is prover-supplied and bypassable; derive identity from `getUserSecret()` witness + PIN via `deriveUserPublicKey` / `deriveAdminPublicKey`\n- Att",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "nft",
+      "name": "NFT",
+      "description": "Build shielded and unshielded NFTs on Midnight using OpenZeppelin Compact contracts.",
+      "author": null,
+      "category": "domain",
+      "tags": [
+        "NFT",
+        "OpenZeppelin",
+        "Shielded"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/nft/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/nft/SKILL.md",
+      "documentationExcerpt": "**Scope**\nThis skill covers NFT development on Midnight Network. It includes the OpenZeppelin NonFungibleToken contract (ERC721-like implementation in Compact) and native Midnight token operations (shielded/unshielded). Covers minting, transfers, approvals, metadata URIs, and privacy patterns for NFTs.\n\nPlace files exactly as shown:\n- `contracts/NonFungibleToken.compact` → OpenZeppelin base contract\n- `contracts/MyNFT.compact` → your custom NFT contract\n- `test/` → contract unit tests\n\n## 1) Installation\n\n### Prerequisites\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\n- [Node.js v22.15+](https://nodejs.org/)\n- Compact devtools (pinned release): `curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/download/compact-v0.5.1/compact-installer.sh | sh`\n- Compact toolchain for Ledger 9: `compact update 0.36.1` (language `0.28.0`)\n\n### Add OpenZeppelin Contracts for Compact\n\n```bash\nmkdir my-nft-project && cd my-nft-project && npm init -y\nnpm install @openzeppelin/compact-contracts@0.5.0-alpha.2\n```\n\n**Version note (21 Nov 2026):** OZ's latest *stable* release, `0.4.0`, targets Compact 0.31 / Ledger 8. The Ledger 9 line (language 0.28.0, `compact-runtime` 0.21.0) is `0.5.0-alpha.2`. OZ marks pre-releases as unaudited and not for production, so ship on a stable release targeting Ledger 9 once one exists. The repo is `github.com/OpenZeppelin/compact-contracts` (the old `contracts-compact` / `@openzeppelin-compact/contracts` names are gone). Import modules through `./node_modules/@openzeppelin/compact-contracts/<area>/<Module>` (no `src/`). The contract below compiles with that layout on 0.36.1.\n\n## 2) OpenZeppelin NonFungibleToken Contract\n\nThe OpenZeppelin `NonFungibleToken` module provides an ERC721-like implementation in Compact.\n\n### Key Features\n\n| Feature | Status | Notes |\n|---|---|---|\n| Token ID type | `Uint<128>` | Uint256 not supported (circuit limits) |\n| Transfers | ✅ | To account IDs (`persistentHash(secretKey)` from the `wit_NonFungibleTokenSK` witness) |\n| Approvals | ✅ | Per-token and operator approvals |\n| Metadata URI | ✅ | Per-token URI storage |\n| Pausable | ✅ | Through Pausable module |\n| Ownable | ✅ | Through Ownable module |\n| Contrac",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "token-transfers",
+      "name": "Token Transfers",
+      "description": "Shielded and unshielded token transfers, balance queries, multi-party flows on Midnight.",
+      "author": null,
+      "category": "domain",
+      "tags": [
+        "Tokens",
+        "Transfers",
+        "Shielded"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/token-transfers/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/token-transfers/SKILL.md",
+      "documentationExcerpt": "# Token Transfers Skill\n\n> **Versions:** every pin in this skill comes from `references/versions.json`, the repo's single source of truth (checked in CI). Resolve the current set at use time with `references/volatile.md`. Never install `@latest`.\n\nMidnight has two distinct token systems that operate independently: **ledger tokens** (NIGHT, UTXO-based, native to the chain) and **contract tokens** (account-based, ERC-20-style, implemented in Compact). They work differently, transfer differently, and serve different purposes.\n\n**Primary references:**\n- `docs.midnight.network/concepts/ledgers` — ledger vs contract token model\n- `docs.midnight.network/concepts/utxo` — UTXO mechanics and nullifier set\n- `docs.midnight.network/concepts/dust-architecture` — DUST generation lifecycle\n- `docs.midnight.network/concepts/zswap` — atomic swap and shielded transfer protocol\n- `github.com/OpenZeppelin/compact-contracts` — reference FungibleToken implementation\n\n---\n\n## 1) Two Token Systems — Which One You Need\n\n| | Ledger Tokens (NIGHT) | Contract Tokens |\n|---|---|---|\n| Where they live | Chain ledger, UTXO-based | Inside a Compact contract, account-based |\n| Transfer mechanism | Zswap (ZK atomic swap) | Circuit call (`transfer`, `mint`, `burn`) |\n| Privacy | NIGHT is always unshielded (public); other ledger tokens are shielded or unshielded by token type | Private state (balances can be private) |\n| Fee resource | NIGHT generates DUST (transaction fees) | No fee role — just application logic |\n| Wallet SDK method | `facade.transferTransaction(...)` (Wallet SDK 2.x) | `contract.callTx.transfer(to, amount)` |\n| Who manages it | Protocol + wallet SDK | Your Compact contract |\n| Analogy | Native ETH / BTC | ERC-20 |\n\n**Decision rule:** If you are moving NIGHT tokens (the chain's native token), use the wallet SDK transfer. If you are building an application token (governance, game currency, stablecoin, NFT), implement it in Compact using the account/map model.\n\n---\n\n## 2) NIGHT Is Unshielded; Shielded Tokens Are Separate Token Types\n\n**NIGHT is always unshielded.** Its balances, amounts, senders and receivers are public on the ledger. A token's privacy comes from its **token type**, not from the address that holds it: holding NIGHT at a shielded address does not make it private, and there is no mechanism to move a token between the shielded and unshielded pools. Source: [Shiel",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-consensus",
+      "name": "Midnight Consensus",
+      "description": "AURA block production, GRANDPA finality, and Cardano Partnerchain validator selection with SPO stake delegation.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Consensus",
+        "AURA",
+        "GRANDPA",
+        "Partnerchain"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-consensus/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-consensus/SKILL.md",
+      "documentationExcerpt": "# Midnight Consensus\n\nThe Midnight Network uses a **modified Substrate consensus stack**: **AURA** for block production and **GRANDPA** for finality. Both are extended for Midnight as a **Cardano Partnerchain**.\n\n## Architecture overview\n\n```mermaid\nflowchart TB\n  subgraph Selection[\"Validator selection\"]\n    SPO[\"Cardano SPO stake delegation\"]\n    Perm[\"Optional permissioned validators\"]\n    VS[\"Custom validator set function\"]\n    SPO --> VS\n    Perm --> VS\n  end\n\n  subgraph Production[\"Block production — AURA\"]\n    VS --> Slots[\"Round-robin slots + session keys\"]\n    Slots --> Block[\"New block proposed\"]\n  end\n\n  subgraph Finality[\"Finality — GRANDPA\"]\n    Block --> Votes[\"Validator votes on chain\"]\n    Votes --> Final[\"Provable finality\"]\n  end\n```\n\n---\n\n## Validator selection\n\nUnlike standard Substrate chains, Midnight uses a **custom validator set selection function** that:\n\n- Accounts for **stake delegation from Cardano Stake Pool Operators (SPOs)**, letting existing Cardano validators participate in Midnight consensus.\n- Supports **optional permissioned validators** for hybrid public/private network deployments.\n\n| Model | Role |\n|-------|------|\n| SPO delegation | Bridges Cardano stake into Partnerchain validator eligibility |\n| Permissioned set | Adds known operators for regulated or consortium networks |\n| Custom selection | Combines both into the active session validator set |\n\n---\n\n## AURA: Block production\n\n**AURA (Authority Round)** is a proof-of-authority (PoA) algorithm that determines which validator produces each block.\n\n- Validators take turns in **round-robin** order.\n- Scheduling uses **predefined slots** and **session keys**.\n- Properties: simple, fast, deterministic — suited to high-throughput chains with known validator sets.\n\nAURA is **not Midnight-specific**; it originated in OpenEthereum. See the [Polkadot protocol glossary — AURA](https://wiki.polkadot.network/docs/glossary#authority-round-aura).\n\n```mermaid\nsequenceDiagram\n  participant V1 as Validator 1\n  participant V2 as Validator 2\n  participant V3 as Validator 3\n  participant Chain as Chain\n\n  Note over V1,V3: Slot N — Validator 1's turn\n  V1->>Chain: Produce block N\n  Note over V1,V3: Slot N+1 — Validator 2's turn\n  V2->>Chain: Produce block N+1\n  Note over V1,V3: Slot N+2 — Validator 3's turn\n  V3->>Chain: Produce block N+2\n```\n\n**Signing:** Block authorship messages in AU",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-cryptography",
+      "name": "Midnight Cryptography",
+      "description": "Node cryptographic primitives — Blake2-256, sr25519, ECDSA, Ed25519, and twoxhash storage keys.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Cryptography",
+        "Blake2",
+        "Signatures",
+        "Node"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-cryptography/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-cryptography/SKILL.md",
+      "documentationExcerpt": "# Midnight Node Cryptography\n\nOutside the **Midnight Ledger** (which has its own ZK circuits), the Midnight node relies on foundational cryptographic algorithms for **consensus**, **state transition integrity**, and **network communication**.\n\n## Algorithm map\n\n```mermaid\nflowchart TB\n  subgraph Hash[\"Hashing\"]\n    B2[\"Blake2-256 — cryptographic\"]\n    T2[\"twoxhash — non-cryptographic storage keys\"]\n  end\n\n  subgraph Sign[\"Signature schemes\"]\n    SR[\"sr25519 — AURA block authorship\"]\n    ECDSA[\"ECDSA — Partnerchain consensus messages\"]\n    ED[\"Ed25519 — GRANDPA finality + libp2p\"]\n  end\n\n  subgraph Use[\"Used for\"]\n    B2 --> Blocks[\"Block hashes, state transitions\"]\n    T2 --> Trie[\"Patricia-Merkle trie key generation\"]\n    SR --> AURA[\"AURA block production\"]\n    ECDSA --> PC[\"Partnerchain coordination\"]\n    ED --> GRANDPA[\"GRANDPA votes\"]\n    ED --> P2P[\"libp2p protocol messages\"]\n  end\n```\n\n---\n\n## Blake2-256 (primary hash)\n\n**Blake2-256** is the primary cryptographic hash function on Midnight.\n\n- Used for **block hashes** and general-purpose hashing in state transition functions.\n- Balances **performance** and **security** for runtime-critical operations.\n\n---\n\n## Signature schemes\n\nMidnight uses **three distinct schemes** depending on role:\n\n| Scheme | Construction / basis | Used for |\n|--------|---------------------|----------|\n| **sr25519** | Schnorrkel + Ristretto x25519 | Signing **AURA block authorship** messages |\n| **ECDSA** | Standard elliptic-curve ECDSA | Signing **Partnerchain-related consensus** messages (external interoperability) |\n| **Ed25519** | Edwards-curve EdDSA | **GRANDPA finality** messages and **libp2p** protocol messages |\n\n```mermaid\nflowchart LR\n  subgraph Consensus\n    AURA[\"AURA slot\"] -->|sr25519| BA[\"Block authorship\"]\n    GRANDPA[\"GRANDPA vote\"] -->|Ed25519| FV[\"Finality message\"]\n    PC[\"Partnerchain signal\"] -->|ECDSA| PM[\"Cross-chain message\"]\n  end\n\n  subgraph Network\n    L2P[\"libp2p handshake\"] -->|Ed25519| PI[\"Peer identity separate from consensus keys\"]\n  end\n```\n\n### sr25519\n\n- Efficient key derivation and signature aggregation.\n- Strong security guarantees for Substrate-style block production.\n\n### ECDSA\n\n- Ensures interoperability with systems where ECDSA is the standard (Partnerchain / Cardano ecosystem bridges).\n\n### Ed25519\n\n- Fast verification for high-frequency validator communication during finalization.\n- A",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-onchain-logic",
+      "name": "Onchain Logic and State",
+      "description": "WASM runtime, FRAME pallets, pallet-midnight ledger state machine, and proof-based state transitions.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Runtime",
+        "FRAME",
+        "pallet-midnight",
+        "WASM"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-onchain-logic/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-onchain-logic/SKILL.md",
+      "documentationExcerpt": "# Onchain Logic and State\n\nThe Midnight node follows the standard **Polkadot SDK** model: core logic (except native pre-compiles) compiles to **WebAssembly (WASM)** and forms the **runtime** — the state transition function executed identically on every node.\n\n## Runtime architecture\n\n```mermaid\nflowchart TB\n  subgraph Runtime[\"WASM Runtime\"]\n    direction TB\n    PA[\"pallet-aura\"]\n    PG[\"pallet-grandpa\"]\n    PS[\"pallet-partnerchains-session\"]\n    PVM[\"pallet_session_validator_management\"]\n    PM[\"pallet-midnight ★\"]\n    Other[\"Other FRAME pallets\"]\n  end\n\n  Block[\"Incoming block + extrinsics\"] --> Runtime\n  Runtime --> Trie[\"Patricia-Merkle trie commit\"]\n  Trie --> DB[\"ParityDB persistence\"]\n  PM --> Ledger[\"Midnight Ledger state commitment\"]\n```\n\n---\n\n## FRAME pallets\n\nEach **FRAME pallet** encapsulates a domain of on-chain logic and may define:\n\n- Storage (maps, multi-maps, lists, values)\n- Events\n- Dispatchable functions (transactions)\n- Offchain workers\n- Hooks\n- Host-exposed functions\n- RPC methods\n\nThis modular design is similar in spirit to a smart contract framework, but logic is **compiled ahead of time** and **governed at the chain level**.\n\n---\n\n## Key pallets on Midnight\n\n| Pallet | Role |\n|--------|------|\n| `pallet-aura` | Block production via AURA |\n| `pallet-grandpa` | Finality via GRANDPA |\n| `pallet-partnerchains-session` | Session rotation in Partnerchain context |\n| `pallet_session_validator_management` | Validator set coordination |\n| **`pallet-midnight`** | **Core privacy-preserving transaction logic** |\n\n---\n\n## pallet-midnight: the ledger state machine\n\n`pallet-midnight` is internally maintained and encapsulates the **Midnight Ledger** state machine.\n\n```mermaid\nsequenceDiagram\n  participant Tx as Ledger transaction\n  participant Pool as Transaction pool\n  participant PM as pallet-midnight\n  participant Lib as Native proof libraries\n  participant State as On-chain storage\n\n  Tx->>Pool: Submit (unsigned, proof-embedded)\n  Pool->>Pool: Well-formedness check\n  Pool->>PM: Included in block\n  PM->>Lib: Verify cryptographic proof\n  Lib-->>PM: Valid / invalid\n  PM->>State: Execute state transition\n  State->>State: Commit trie + ledger commitment\n```\n\n### What it processes\n\n- **ZSwap** asset transfers\n- **Contract operations** (deploy, invoke)\n- Specialized transactions from the Midnight Ledger format\n\n### Validation model\n\n- **Not** traditio",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-p2p-networking",
+      "name": "P2P Networking",
+      "description": "libp2p peer discovery, TCP/WebSocket transport, Noise encryption, Yamux multiplexing, and gossip protocols.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "P2P",
+        "libp2p",
+        "Networking",
+        "Discovery"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-p2p-networking/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-p2p-networking/SKILL.md",
+      "documentationExcerpt": "# P2P Networking\n\nThe **peer-to-peer (P2P) layer** connects Midnight nodes and enables data exchange across the decentralized network. Midnight uses the default **Polkadot SDK Rust libp2p** implementation.\n\n## Stack overview\n\n```mermaid\nflowchart TB\n  subgraph Discovery[\"Peer discovery\"]\n    BS[\"Bootstrap nodes\"]\n    MDNS[\"mDNS (LAN)\"]\n    KDHT[\"Kademlia DHT random walk\"]\n  end\n\n  subgraph Transport[\"Connection\"]\n    TCP[\"TCP/IP\"]\n    WS[\"WebSockets\"]\n    DNS[\"DNS resolution\"]\n  end\n\n  subgraph Security[\"Upgrade\"]\n    Noise[\"Noise Protocol — encryption\"]\n    Yamux[\"Yamux — multiplexing\"]\n    MS[\"Multistream-Select negotiation\"]\n  end\n\n  subgraph Protocols[\"Substream protocols\"]\n    Ping[\"Ping — liveness\"]\n    RR[\"Request-Response — block/tx queries\"]\n    Notif[\"Notifications — gossip, finality, sync\"]\n  end\n\n  Discovery --> Transport\n  Transport --> Security\n  Security --> Protocols\n```\n\n---\n\n## Discovery mechanisms\n\nTo join the network, a node must **discover and connect to peers**.\n\n### Bootstrap nodes\n\n- Predefined **trusted peers** in network configuration (hard-coded identities + addresses).\n- On startup, the node connects to bootstrap peers to join the network and learn about additional peers.\n\n### mDNS (multicast DNS)\n\n- Discovers peers on the **same LAN** via UDP broadcast.\n- Useful for **development**, **testnets**, or co-located deployments.\n- Enable/disable via network settings.\n\n### Kademlia DHT (random walk)\n\n- Once connected to at least one peer, the node performs a **Kademlia-based random walk** on each configured chain's DHT.\n- Sends `FIND_NODE` queries to discover more peers.\n- Builds a resilient, expanding view of the network over time.\n\n```mermaid\nflowchart LR\n  Start[\"Node starts\"] --> Boot[\"Connect to bootstrap\"]\n  Boot --> Learn[\"Learn peer addresses\"]\n  Learn --> Walk[\"Kademlia random walk\"]\n  Walk --> More[\"More peers discovered\"]\n  More --> Walk\n  MDNS[\"mDNS on LAN\"] -.-> Learn\n```\n\n---\n\n## Connection establishment\n\nAfter discovery, peers:\n\n1. Establish **direct connections**.\n2. **Negotiate shared protocol capabilities** (transport, security, multiplexing).\n\nThis foundation supports higher-level **sync** and **gossip** protocols.\n\n---\n\n## Transport layer\n\nWhen node A (Alice) connects to node B (Bob):\n\n| Transport | Description |\n|-----------|-------------|\n| **TCP/IP** | Traditional IPv4/IPv6 sockets |\n| **WebSockets** | TCP + WebSo",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-rpc",
+      "name": "RPC Interface",
+      "description": "JSON-RPC methods for contract state, ZSwap chain state, ledger version, Polkadot SDK defaults, and Partnerchain RPCs.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "RPC",
+        "JSON-RPC",
+        "Node",
+        "API"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-rpc/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-rpc/SKILL.md",
+      "documentationExcerpt": "# RPC Interface\n\nThe **Remote Procedure Call (RPC)** layer lets external clients — dApps, wallets, explorers, services — interact with a running Midnight node over **HTTP/HTTPS** or **WebSocket**.\n\nMidnight RPCs follow the **JSON-RPC** standard.\n\n## Client ↔ node flow\n\n```mermaid\nflowchart LR\n  subgraph Clients\n    DApp[\"dApp / wallet\"]\n    Explorer[\"Block explorer\"]\n    Svc[\"Backend service\"]\n  end\n\n  subgraph Node[\"Midnight node\"]\n    RPC[\"JSON-RPC layer\"]\n    RT[\"Runtime / pallet-midnight\"]\n    Store[\"State storage\"]\n  end\n\n  DApp -->|HTTP / WSS| RPC\n  Explorer --> RPC\n  Svc --> RPC\n  RPC --> RT\n  RT --> Store\n```\n\n### What RPC enables\n\n- **Submitting transactions** (state transitions)\n- **Querying on-chain contract state**\n- **Fetching auxiliary data** (off-chain values, metadata)\n\n---\n\n## Core Midnight RPC methods\n\nCustom methods focused on **ledger state**, **contract state**, and **system information**:\n\n| Method | Purpose |\n|--------|---------|\n| `midnight_jsonContractState` | JSON-encoded smart contract state |\n| `midnight_contractState` | Raw binary-encoded contract state at a block |\n| `midnight_unclaimedAmount` | Unclaimed tokens/rewards for a beneficiary |\n| `midnight_zswapChainState` | ZSwap chain state for a contract |\n| `midnight_apiVersions` | Supported RPC API versions (tooling compatibility) |\n| `midnight_ledgerVersion` | Ledger version at a block |\n\n### Method signatures (reference)\n\n```rust\n#[method(name = \"midnight_jsonContractState\")]\nfn get_json_state(\n    &self,\n    contract_address: String,\n    at: Option<BlockHash>,\n) -> Result<String, StateRpcError>;\n\n#[method(name = \"midnight_contractState\")]\nfn get_state(\n    &self,\n    contract_address: String,\n    at: Option<BlockHash>,\n) -> Result<String, StateRpcError>;\n\n#[method(name = \"midnight_unclaimedAmount\")]\nfn get_unclaimed_amount(\n    &self,\n    beneficiary: String,\n    at: Option<BlockHash>,\n) -> Result<u128, StateRpcError>;\n\n#[method(name = \"midnight_zswapChainState\")]\nfn get_zswap_chain_state(\n    &self,\n    contract_address: String,\n    at: Option<BlockHash>,\n) -> Result<String, StateRpcError>;\n\n#[method(name = \"midnight_apiVersions\")]\nfn get_supported_api_versions(&self) -> RpcResult<Vec<u32>>;\n\n#[method(name = \"midnight_ledgerVersion\")]\nfn get_ledger_version(&self, at: Option<BlockHash>) -> Result<String, BlockRpcError>;\n```\n\nMost methods accept an optional `at` block hash; om",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-storage",
+      "name": "Storage",
+      "description": "ParityDB backend, Patricia-Merkle trie state commitments, and twoxhash storage key generation.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Storage",
+        "ParityDB",
+        "Merkle trie",
+        "State"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-storage/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-storage/SKILL.md",
+      "documentationExcerpt": "# Storage\n\nMidnight is built on the **Polkadot SDK (Substrate)** and uses **ParityDB** as its default database backend.\n\n## Storage stack\n\n```mermaid\nflowchart TB\n  subgraph Runtime[\"Runtime execution\"]\n    STF[\"State transition function (WASM)\"]\n    PM[\"pallet-midnight + other pallets\"]\n  end\n\n  subgraph Trie[\"State layer\"]\n    MPT[\"Patricia-Merkle trie\"]\n    T2H[\"twoxhash — storage key generation\"]\n    MPT --- T2H\n  end\n\n  subgraph Persist[\"Persistence\"]\n    PDB[\"ParityDB — key-value store\"]\n  end\n\n  STF --> PM\n  PM --> MPT\n  MPT --> PDB\n  MPT --> Commit[\"State root commitment per block\"]\n```\n\n---\n\n## ParityDB\n\n**ParityDB** is a fast key-value store designed for blockchain workloads.\n\n- Stores **all on-chain state**.\n- Default backend for Substrate/Polkadot SDK chains including Midnight.\n- Optimized for high write throughput during block import and state commits.\n\n---\n\n## Patricia-Merkle trie\n\nThe trie is the underlying data structure for **state commitments**.\n\n| Property | Benefit |\n|----------|---------|\n| Merkle structure | Tamper-evident state root per block |\n| Inclusion proofs | Efficient verification of contract state, balances, etc. |\n| Incremental updates | Only changed paths recomputed per block |\n\nCanonical ledger state from runtime pallets (including `pallet-midnight`) is organized in this trie and persisted via ParityDB.\n\n```mermaid\nflowchart LR\n  BlockN[\"Block N state root\"] --> Root[\"Trie root hash\"]\n  Root --> Leaf1[\"Storage item A\"]\n  Root --> Leaf2[\"Storage item B\"]\n  Root --> Leaf3[\"Contract state …\"]\n  Query[\"RPC / light client\"] --> Proof[\"Merkle inclusion proof\"]\n  Proof --> Leaf2\n```\n\n---\n\n## twoxhash (storage keys)\n\n**twoxhash** generates **storage keys** within the trie.\n\n| Aspect | Detail |\n|--------|--------|\n| Type | Non-cryptographic hash |\n| Purpose | Fast internal key-value lookups |\n| Properties | Speed, low collision rate |\n| **Not for** | Security-sensitive hashing (use Blake2-256) |\n\ntwoxhash significantly improves trie performance for map lookups without the cost of cryptographic hashing on every key derivation.\n\nSee `midnight-cryptography/` for the full hash/signature split.\n\n---\n\n## State commit flow\n\nEvery block:\n\n1. Runtime executes transactions and updates pallet storage.\n2. Changed trie nodes are computed; **state root** is derived.\n3. **Midnight Ledger commitment** is persisted alongside standard Substrate state ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-transactions",
+      "name": "Transactions",
+      "description": "Proof-based unsigned ledger transactions, pool validation, runtime verification, and state commit lifecycle.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "Transactions",
+        "Proofs",
+        "ZSwap",
+        "Lifecycle"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-transactions/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-transactions/SKILL.md",
+      "documentationExcerpt": "# Transactions\n\nThe Midnight node supports the standard **Polkadot SDK transaction format**, but default Substrate-style signed extrinsics are **uncommon in practice**. Midnight relies on a **proof-based verification model** tightly coupled with the Midnight Ledger.\n\n## Lifecycle overview\n\n```mermaid\nflowchart TB\n  Build[\"Build transaction + ZK proof<br/>(wallet / SDK)\"]\n  Submit[\"Submit to node RPC / P2P\"]\n  Pool[\"Transaction pool<br/>well-formedness check\"]\n  Block[\"Included in block\"]\n  Verify[\"Runtime verifies embedded proof\"]\n  Execute[\"Execute state transition\"]\n  Commit[\"Commit to trie + ledger commitment\"]\n\n  Build --> Submit --> Pool\n  Pool -->|Valid structure| Block\n  Pool -->|Reject| Reject[\"Dropped from pool\"]\n  Block --> Verify\n  Verify -->|Invalid proof| Fail[\"Transaction fails\"]\n  Verify -->|Valid| Execute --> Commit\n```\n\n---\n\n## Proof-based model\n\nMost Midnight transactions are **unsigned** and follow the **Midnight Ledger** format.\n\n| Traditional chain | Midnight |\n|-------------------|----------|\n| Signature authorizes action | **Cryptographic proof** attests validity |\n| Public signer identity | Sensitive data stays off-chain / in proof |\n| Standard extrinsic format | Ledger-specific transaction envelope |\n\nThe proof lets the network validate state transitions **without** exposing sensitive data or raw signatures directly.\n\n### Transaction types\n\n- **Contract deployment**\n- **Contract invocation** (circuit calls)\n- **ZSwap** asset transfers\n\n---\n\n## Processing stages\n\n### 1. Submission\n\nClient (wallet, SDK, dApp) submits a transaction to a node's RPC or propagates via P2P gossip.\n\n### 2. Transaction pool validation\n\nThe pool checks **well-formedness**:\n\n- Structural requirements per runtime and ledger specification\n- Logical preconditions (format, size, basic validity)\n- **Not** full proof verification yet (that happens at block execution)\n\n```mermaid\nsequenceDiagram\n  participant Client\n  participant Pool as Tx pool\n  participant Block as Block author\n  participant RT as Runtime (pallet-midnight)\n\n  Client->>Pool: Submit unsigned proof tx\n  Pool->>Pool: Well-formedness validation\n  alt Invalid\n    Pool-->>Client: Reject\n  else Valid\n    Pool->>Block: Candidate for inclusion\n    Block->>RT: Execute in block\n    RT->>RT: Full proof verification\n    RT->>RT: State transition + commit\n  end\n```\n\n### 3. Block inclusion\n\nA block producer (AURA ",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    },
+    {
+      "id": "midnight-mip-planning",
+      "name": "MIP Planning",
+      "description": "Plan, write, and shepherd a Midnight Improvement Proposal (MIP) or Problem Statement (MPS), and decide whether a skill can teach a MIP as final.",
+      "author": null,
+      "category": "foundation",
+      "tags": [
+        "MIP",
+        "MPS",
+        "Governance",
+        "Standards",
+        "Proposals"
+      ],
+      "version": null,
+      "sourcePath": ".agents/skills/midnight-mip-planning/SKILL.md",
+      "sourceUrl": "https://github.com/Kali-Decoder/Midnight-Skills/blob/5c86f053cb2c93b6ef230d079c2b839962f62388/.agents/skills/midnight-mip-planning/SKILL.md",
+      "documentationExcerpt": "# Midnight MIP Planning\n\nPlan a Midnight Improvement Proposal (or the Problem Statement that should come before it) that editors can number on the first pass, and that has a clear path from Draft to Active.\n\n**What this skill produces:** a decision (MPS, MIP, CoIP, or plain issue), a filled `mip-xxxx.md` / `mps-xxxx.md` draft that follows the real template, a pre-submission checklist, and the exact submission and status steps.\n\n**Primary references (read the live files, never paraphrase from memory):**\n- `github.com/midnightntwrk/midnight-improvement-proposals`: `mips/mip-0001-mip-process.md` (the MIP process, Accepted), `mps/mps-0001-mps-process.md` (the MPS process, Accepted), `mips/mip-template.md`, `mps/mps-template.md`, `NUMBERS_INDEX.md`, `ROLLING_AGENDA.md`\n- Exemplars that reached **Accepted**: MIP-0002 (contract log emission), MIP-0003 (ECDSA support), MIP-0018 (on-chain token metadata)\n- [`references/mip-skill-map.md`](references/mip-skill-map.md): which MidSkills skills depend on which MIPs, with verdicts and a watchlist\n\n**Key facts agents must not get wrong** (checked against the repo at commit `eb62664`, 20 Nov 2026):\n- **MPS = the problem, MIP = the solution.** An MPS is solution-agnostic (\"what needs solving\"); a MIP is a technically precise proposal (\"how\").\n- **File name is literally `mip-xxxx.md` / `mps-xxxx.md`.** Editors assign the number. **Never pick a number, and never edit `NUMBERS_INDEX.md` or the index**: editors manage both.\n- **Status at submission is `Draft`.** For an MIP, editors number and merge it as Draft; *you* later file an issue to move it to **Proposed**. For an MPS, editors normally set **Proposed** when they merge (or keep Draft if sections are empty).\n- **Commits must have verified signatures**, the CLA must be signed, and **the commit author must be the responsible human**: the repo forbids configuring an AI assistant as commit author *or co-author*. Do not add `Co-Authored-By` AI lines to commits for that repo. Credit MidSkills in the proposal's Acknowledgements section instead (§3).\n- **The PR describes the change, it does not implement it.** Link to code repositories; one file per proposal (plus an optional same-name resources folder).\n- **Accepted is not shipped.** The path is Proposed → (≥ 2 weeks commentary) → editor vote → Accepted → Implemented → Active. Most numbered MIPs are still Proposed or Draft; run the",
+      "dependencies": {
+        "tools": [],
+        "packages": [],
+        "skills": [],
+        "templates": [],
+        "note": "No machine-readable per-skill dependency/tool declaration exists in the upstream catalog. Review the full documentation before use."
+      }
+    }
+  ]
+}

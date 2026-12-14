@@ -1,0 +1,17 @@
+No settings file found, using defaults
+Midnight Mode — real MosAIc Core Vault proof of concept
+Disposable userData: /tmp/mosaic-vault-test-9bFiZO
+No production profile, add-on, or configuration is accessed.
+
+[Vault] Config saved to: /tmp/mosaic-vault-test-9bFiZO/vault.json
+1. Discovered 43 MidSkills at 5c86f053cb2c.
+2. Selected only midskills:compact; the other 42 remain unselected.
+[Vault] Config saved to: /tmp/mosaic-vault-test-9bFiZO/vault.json
+3/4. Created real Vault Box box-1797275691734 with midskills:compact@5c86f053cb2c.
+[AgentKeys] safeStorage backend: gnome_libsecret
+5. Aster read_box success: true; reference: midskills:compact.
+6. Brio read_box success: false; Core response: Access denied — you do not have access to this box
+7. After removal: skill entries=0; Aster access=false.
+8. Existing Box remains readable: 1 entry; content=original user content.
+
+PASS: catalog → selection → Vault reference → Box → one companion → isolation → safe removal.

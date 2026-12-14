@@ -1,0 +1,38 @@
+Midnight Mode
+Copyright 2026 notsoblack and Midnight Mode contributors
+Midnight Mode's original code is licensed under MIT (see LICENSE).
+
+This project references independently owned skill packages. Catalog inclusion
+does not change ownership or license terms.
+
+MidSkills / Midnight-Skills
+---------------------------
+Repository: https://github.com/Kali-Decoder/Midnight-Skills
+Upstream authors/copyright: Tushar Pamnani, Kali-Decoder
+License: MIT (copied unmodified to integrations/midskills/LICENSE.upstream)
+Pinned PoC revision: 5c86f053cb2c93b6ef230d079c2b839962f62388
+Upstream package version: 1.0.17 (not an independent per-skill version)
+
+The generated catalog contains registry metadata and short SKILL.md excerpts
+from the paths recorded in integrations/midskills/catalog/midskills.json.
+Upstream templates, scripts, hooks, and dependencies are not vendored or
+executed. Linked template dependency names/versions remain metadata from their
+original package.json files.
+
+halfhand-skills
+---------------
+Repository: https://github.com/Beo-Halfhand/halfhand-skills
+Copyright 2026 Beo Halfhand
+License: Apache-2.0, with upstream NOTICE.
+
+No halfhand-skills content is imported or activated in this MidSkills PoC.
+A future adapter must preserve its LICENSE and NOTICE, including the NOTICE's
+statement that tools referenced by those skills are separate projects under
+their own licenses and that third-party names/marks are not covered.
+
+MosAIc Companion
+----------------
+Repository: the local MosAIc development checkout named in MOSAIC_CORE.
+MosAIc code is not vendored in this repository. Development-only test bundles
+are generated locally in ignored dist/ and use the checkout's own modules and
+test stubs; production MosAIc files and data are not modified.

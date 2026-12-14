@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "id": "midnight-mode",
+  "version": "0.1.0",
+  "name": "Midnight Mode",
+  "description": "Discover and cherry-pick Midnight skills, then prepare Vault Box and companion capability plans.",
+  "author": "notsoblack, Kali-Decoder, tusharpamnani, Beo-Halfhand",
+  "homepage": "https://github.com/notsoblack/midnight-mode",
+  "minAppVersion": "0.1.13",
+  "ipcNamespace": "midnight-mode",
+  "mountPoint": "tab",
+  "tab": {
+    "label": "Midnight",
+    "icon": "Moon",
+    "order": 90
+  },
+  "renderer": {
+    "entry": "renderer/index.html"
+  },
+  "permissions": [
+    "agents:read",
+    "shell:open-external"
+  ],
+  "updates": {
+    "checkMode": "manual"
+  }
+}
