@@ -10,6 +10,7 @@
   },
   "scripts": {
     "sync:midskills": "node integrations/midskills/adapter/sync.mjs",
+    "sync:beo-skills": "node integrations/beo-skills/adapter/sync.mjs",
     "build:addon": "node scripts/build-addon.mjs",
     "build:core-bridge": "node scripts/build-core-bridge.mjs",
     "test:unit": "npm run build:addon && node --test tests/catalog/*.test.mjs tests/vault/plans.test.mjs tests/addon/manifest.test.mjs",

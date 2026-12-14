@@ -57,7 +57,14 @@ try {
 
   await page.goto(url);
   await page.waitForSelector(".skill-card");
-  assert.equal(await page.locator(".skill-card").count(), 43, "all MidSkills render");
+  const expectedSkills = JSON.parse(fs.readFileSync("integrations/sources.json", "utf8"))
+    .reduce((total, source) => {
+      const catalog = JSON.parse(fs.readFileSync(
+        path.join("integrations", source.id, source.catalog), "utf8",
+      ));
+      return total + catalog.skills.length;
+    }, 0);
+  assert.equal(await page.locator(".skill-card").count(), expectedSkills, "all catalog skills render");
 
   const compactCard = page.locator(".skill-card").filter({
     has: page.getByRole("heading", { name: "Compact", exact: true }),
@@ -82,7 +89,7 @@ try {
   assert.deepEqual(written[0].plan.companions, ["companion-a"]);
   assert.match(written[0].plan.execution, /plan-only/);
   assert.deepEqual(errors, []);
-  console.log("PASS renderer demo: 43 skills; Compact only selected; docs/details rendered; Aster-only plan exported.");
+  console.log(`PASS renderer demo: ${expectedSkills} skills; Compact only selected; docs/details rendered; Aster-only plan exported.`);
   console.log(`Screenshots: ${path.join(output, "skill-library.png")}, ${path.join(output, "vault-plan.png")}`);
   console.log("Host APIs were fixtures; no Vault write API existed and no live grant was attempted.");
 } finally {

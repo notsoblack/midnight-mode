@@ -1,17 +1,28 @@
+npm notice run midnight-mode@0.1.0 demo
+npm notice run npm run build:core-bridge && node scripts/demo-vault-poc.mjs
+npm notice run midnight-mode@0.1.0 build:core-bridge
+npm notice run node scripts/build-core-bridge.mjs
+Built disposable Core bridge from /home/chinaski/Projects/mosaic-companion at 7af40c8ba2ed283a67852a2d8378eec425d1f943
+MosAIc source and production userData were not modified.
 No settings file found, using defaults
 Midnight Mode — real MosAIc Core Vault proof of concept
-Disposable userData: /tmp/mosaic-vault-test-9bFiZO
+Disposable userData: /tmp/mosaic-vault-test-cpSo1f
 No production profile, add-on, or configuration is accessed.
 
-[Vault] Config saved to: /tmp/mosaic-vault-test-9bFiZO/vault.json
-1. Discovered 43 MidSkills at 5c86f053cb2c.
-2. Selected only midskills:compact; the other 42 remain unselected.
-[Vault] Config saved to: /tmp/mosaic-vault-test-9bFiZO/vault.json
-3/4. Created real Vault Box box-1797275691734 with midskills:compact@5c86f053cb2c.
+[Vault] Config saved to: /tmp/mosaic-vault-test-cpSo1f/vault.json
+1. Discovered 61 skills from 2 sources:
+   - MidSkills (MIT) at 5c86f053cb2c
+   - halfhand-skills (Apache-2.0) at 52889bea1852
+2. Selected only midskills:compact and beo-skills:safe-logs; all other skills remain unselected.
+[Vault] Config saved to: /tmp/mosaic-vault-test-cpSo1f/vault.json
+3/4. Real Vault Box box-1797277474275 stores 2 references:
+   - midskills:compact MIT @ 5c86f053cb2c
+   - beo-skills:safe-logs Apache-2.0 @ 52889bea1852
 [AgentKeys] safeStorage backend: gnome_libsecret
-5. Aster read_box success: true; reference: midskills:compact.
-6. Brio read_box success: false; Core response: Access denied — you do not have access to this box
-7. After removal: skill entries=0; Aster access=false.
-8. Existing Box remains readable: 1 entry; content=original user content.
+5. Midnight Controller companion read_box success: true; entries: 2.
+6. Other companion read_box success: false; Core response: Access denied — you do not have access to this box
+7. Removed only beo-skills:safe-logs: remaining=midskills:compact; Box still readable.
+   Full removal: skill entries=0; controller access=false.
+8. Existing Box untouched: 1 entry; content=original user content.
 
-PASS: catalog → selection → Vault reference → Box → one companion → isolation → safe removal.
+PASS: two-source catalog → cherry-pick → Vault references → shared Box → one companion → isolation → independent removal.

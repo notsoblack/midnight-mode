@@ -3,5 +3,10 @@
     "id": "midskills",
     "name": "MidSkills",
     "catalog": "./catalog/midskills.json"
+  },
+  {
+    "id": "beo-skills",
+    "name": "halfhand-skills",
+    "catalog": "./catalog/halfhand-skills.json"
   }
 ]
