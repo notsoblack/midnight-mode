@@ -49,6 +49,9 @@ boundaries until their owners supply repositories, licenses, and supported API
 contracts. Controller/MCP integration may call only already configured tools
 with explicit MosAIc permissions.
 
+[Midnight City](docs/integrations/midnight-city.md) is proposed: notes first,
+then an activity feed, then guardrails. Nothing is wired in yet.
+
 ## Explicit non-goals for now
 
 - A competing Vault or a global “all companions have all skills” switch.

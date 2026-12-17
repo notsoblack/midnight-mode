@@ -11,7 +11,8 @@ Welcome, Nikku, Tushar, and Beo. You have write access to the shared repository;
 3. MidSkills owners: the catalog is pinned to your commit; `integrations/
    midskills/adapter/index.mjs` is the discovery contract. Skill fixes belong
    in Midnight-Skills first; we then refresh the snapshot.
-4. Beo: `integrations/beo-skills/README.md` describes M2. Your repo's
+4. Beo: `integrations/beo-skills/README.md` describes your finished adapter
+   (ROADMAP M2). Your repo's
    `tools/check.mjs`, commit guard, and status/provenance rules stay upstream;
    do not copy its whole repository here.
 
@@ -35,7 +36,8 @@ founder for architecture or security changes.
 
 ## Open work
 
-- Beo: implement the halfhand-skills adapter/snapshot (ROADMAP M2).
+- Beo: get the Midnight City notes ready as a pinned source, then build the
+  activity feed. The plan is `docs/integrations/midnight-city.md`.
 - Nikku/Tushar: review metadata semantics, versioning, and dependency
   declarations from MidSkills; propose upstream improvements rather than local
   patches when the fix belongs in your repository.
